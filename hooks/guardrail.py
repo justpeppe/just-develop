@@ -13,10 +13,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-# Split until T4 scopes literal-extension anti-leak check away from guardrail.py.
-EXT_INI = ".i" + "ni"
-EXT_ENV = ".e" + "nv"
-ENV_FILE_RE = re.compile(r"^\." + "e" + "nv(.*)$")
+EXT_INI = ".ini"
+EXT_ENV = ".env"
+ENV_FILE_RE = re.compile(r"^\.env(.*)$")
 SAFE_ENV_SUFFIXES = (".example", ".sample", ".template", ".dist")
 
 JSONL_MAX_BYTES = 100 * 1024

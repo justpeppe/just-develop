@@ -1,0 +1,124 @@
+"""Repository invariants: git hooks and always-loaded line budgets."""
+
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+ALWAYS_LOADED_FILES = ("AGENTS.md", "rules/AGENTS.md")
+ALWAYS_LOADED_MAX_LINES = 200
+
+
+def _clean_git_env() -> dict[str, str]:
+    return {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+
+
+def _resolve_sh() -> str | None:
+    if found := shutil.which("sh"):
+        return found
+    candidates = [
+        Path(r"C:\Program Files\Git\bin\sh.exe"),
+        Path(r"C:\Program Files (x86)\Git\bin\sh.exe"),
+    ]
+    if git_bin := shutil.which("git"):
+        git_root = Path(git_bin).resolve().parent.parent
+        candidates = [
+            git_root / "bin" / "sh.exe",
+            git_root / "usr" / "bin" / "sh.exe",
+            *candidates,
+        ]
+    return next((str(c) for c in candidates if c.is_file()), None)
+
+
+class TestRepoInvariants(unittest.TestCase):
+    """Verify git hooks hygiene, commit-msg rules, and always-loaded budgets."""
+
+    def test_git_hooks_executable_and_lf(self) -> None:
+        sh_bin = _resolve_sh()
+        self.assertIsNotNone(sh_bin, "POSIX sh binary not found")
+        stage_out = subprocess.run(
+            ["git", "-C", str(REPO_ROOT), "ls-files", "--stage", "hooks/git"],
+            capture_output=True,
+            text=True,
+            env=_clean_git_env(),
+            check=True,
+        ).stdout.splitlines()
+        modes = {
+            line.split("\t", 1)[1]: line.split(" ", 1)[0]
+            for line in stage_out
+            if "\t" in line
+        }
+        for name in ("pre-commit", "commit-msg"):
+            hp = REPO_ROOT / "hooks" / "git" / name
+            with self.subTest(hook=name):
+                self.assertTrue(hp.is_file())
+                self.assertEqual(modes.get(f"hooks/git/{name}"), "100755")
+                self.assertNotIn(b"\r\n", hp.read_bytes())
+                self.assertEqual(
+                    subprocess.run([sh_bin, "-n", str(hp)], check=False).returncode,
+                    0,
+                )
+                if os.name != "nt":
+                    self.assertTrue(os.access(hp, os.X_OK))
+
+    def test_commit_msg_rules(self) -> None:
+        sh_bin = _resolve_sh()
+        self.assertIsNotNone(sh_bin)
+        hook_cm = str(REPO_ROOT / "hooks" / "git" / "commit-msg")
+        good_msgs = (
+            "feat(flow): add guided plan track\n",
+            "fix(hooks): unify python guardrail\n\n# git comment\n",
+            "docs(docs): mention Co-Authored-By policy\n",
+            "merge: integrate feat/standards-alignment\n",
+            "Merge branch 'dev'\n",
+            "Merge branches 'a' and 'b'\n\nConflicts:\n\tAGENTS.md\n",
+            "Merge pull request #4 from user/feat/x\n\nAdd x\n",
+            "Merge remote-tracking branch 'origin/main'\n",
+            "Merge tag 'v0.0.1'\n\nRelease\n",
+            'Revert "feat(flow): x"\n',
+        )
+        bad_msgs = (
+            "feat: missing scope\n",
+            "feat(unknown): invalid scope\n",
+            "feat(flow):   \n",
+            "merge:   \n",
+            "just plain words\n",
+            "feat(flow): " + "x " * 16 + "\n",
+            "feat(flow): ok\n\nbody\n",
+            "merge: ok\n\nbody\n",
+            "merge: " + "x " * 16 + "\n",
+            "feat(flow): ok\n\nCo-Authored-By: Claude <noreply@anthropic.com>\n",
+            "Merge stuff\n",
+            "Revert something\n",
+        )
+        with tempfile.TemporaryDirectory() as td:
+            for idx, msg in enumerate(good_msgs):
+                p = Path(td) / f"good_{idx}"
+                p.write_text(msg, encoding="utf-8", newline="\n")
+                with self.subTest(good=msg):
+                    rc = subprocess.run(
+                        [sh_bin, hook_cm, str(p)], capture_output=True, check=False
+                    ).returncode
+                    self.assertEqual(rc, 0)
+            for idx, msg in enumerate(bad_msgs):
+                p = Path(td) / f"bad_{idx}"
+                p.write_text(msg, encoding="utf-8", newline="\n")
+                with self.subTest(bad=msg):
+                    rc = subprocess.run(
+                        [sh_bin, hook_cm, str(p)], capture_output=True, check=False
+                    ).returncode
+                    self.assertNotEqual(rc, 0)
+
+    def test_always_loaded_line_budget(self) -> None:
+        total_lines = sum(
+            len((REPO_ROOT / rel).read_text(encoding="utf-8").splitlines())
+            for rel in ALWAYS_LOADED_FILES
+        )
+        self.assertLess(total_lines, ALWAYS_LOADED_MAX_LINES)
+
+
+if __name__ == "__main__":
+    unittest.main()
