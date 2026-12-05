@@ -137,3 +137,17 @@ Key design choices for `just-develop`. Historical v1/v2 decisions are summarized
 
 **Sources:** `docs/standards.md` Section 3 audit (`2026-12-05`); user architecture review (`2026-12-05`).
 
+## 47. Clean-Slate Guardrail & Test Suite Rewrite, Multi-Client Hook Wiring (`2026-12-05`)
+
+**Choice:**
+1. Rewrite [`hooks/guardrail.py`](hooks/guardrail.py) from scratch around dataclasses (`HookRequest`, `SimpleCommand`, `GitInvocation`, `ToolSpec`), a single quote-aware shell tokenizer with recursive wrapper unwrapping (`depth <= 4`), a single `parse_git_invocation` parser, and a declarative `ToolSpec` registry (`C901 <= 12` per function, `-I`-safe single stdlib file). Fixes 4 audit bypasses (`>` redirect to secrets, quoted `;` splitting in `bash -c`, nested shell wrappers, `findstr` Unix paths) and `Grep(glob="!*.env")` false positives.
+2. Replace the 846-line custom test runner with standard `unittest` discovery ([`tests/run.py`](tests/run.py) shim + `tests/test_guardrail.py`, `tests/test_package.py`, `tests/test_repo_invariants.py`), retiring legacy `leak-terms.txt` / `scan_leaks` and dead v2/v3/v4 scaffolding (and confirming `#45`'s `scripts/sync-from-claude.py` reference is retired).
+3. Wire all three clients cleanly: root [`hooks.json`](hooks.json) (Antigravity native discovery), expanded [`hooks/hooks.json`](hooks/hooks.json) (Claude Code), and [`hooks/hooks-codex.json`](hooks/hooks-codex.json) (Codex), plus [`scripts/sync-manifest-versions.mjs`](scripts/sync-manifest-versions.mjs) for Changesets.
+
+| Pros | Cons |
+|---|---|
+| Cuts `guardrail.py` complexity from `C901 = 77` to `<= 12` and closes 4 real bypasses | Changes internal helper names inside `guardrail.py` (public hook/CLI API preserved) |
+| Standard `unittest` output (`-v`, tracebacks, `-k`) and `ruff` `C901 <= 12` enforcement in pre-commit/CI | Drops local `leak-terms.txt` string-obfuscation checks in favor of git hygiene |
+
+**Sources:** Internal senior code-quality & standards audit (`2026-12-05`); Antigravity `agy-customizations/docs/{hooks,plugins}.md`, Claude Code `code.claude.com/docs`, OpenAI Codex `developers.openai.com/codex` (`Verified: 2026-12-05`).
+

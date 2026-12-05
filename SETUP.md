@@ -17,8 +17,9 @@ Most users can install `just-develop` directly as a plugin or skill pack from [R
 3. **Link skills locally (when testing from source):** link each `REPO/skills/just-*` folder into `~/.agents/skills/<name>` (symlink on Unix, NTFS junction on Windows), and mirror into `~/.claude/skills/<name>` if needed.
 4. **Optional personal config (`just-agents-config`):** see `examples/personal-config/` if you want to version your own personal rules and profiles in a separate personal repo.
 5. **Wire `hooks/guardrail.py` (optional `PreToolUse` safety filter):**
-   - Claude Code (`~/.claude/settings.json`): `Bash|PowerShell` matcher running `PY -X utf8 -I "REPO/hooks/guardrail.py" --client claude` (`onFailure: "block"`).
-   - Antigravity (`~/.gemini/config/hooks.json`): `PreToolUse` running `PY -X utf8 -I REPO/hooks/guardrail.py --client agy` (unquoted path with `/` separators).
+   - Claude Code (`~/.claude/settings.json` or `hooks/hooks.json`): `Bash|PowerShell|Read|Grep|Glob` matcher running `PY -X utf8 -I "REPO/hooks/guardrail.py" --client claude` (`onFailure: "block"`).
+   - Antigravity (`~/.gemini/config/hooks.json` or root `hooks.json`): `PreToolUse` (`run_command|read_file|view_file|grep_search|find_by_name|call_mcp_tool`) running `PY -X utf8 -I REPO/hooks/guardrail.py --client agy` (unquoted path with `/` separators).
+   - Codex (`hooks/hooks-codex.json`): `Bash` matcher running `PY -X utf8 -I "REPO/hooks/guardrail.py" --client codex`.
 6. **Verify:** run `PY -X utf8 -I "REPO/tests/run.py"` (`exit 0`).
 
 ## Project repository checklist
