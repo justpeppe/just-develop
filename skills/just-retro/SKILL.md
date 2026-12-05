@@ -6,22 +6,20 @@ disable-model-invocation: true
 
 # just-retro
 
-Inspect the current session or a user-provided log path (ask if none is given, since transcript paths vary across clients) and list repeated mistakes, wasted retries, or sloppy code patterns.
+Inspect the current session or recent session logs (up to the last 5–10 logs if provided; ask for paths when needed). For `.jsonl` logs over 100 KB, inspect via `python -X utf8 -I` or `<= 100`-line `StartLine`/`EndLine` slices so `guardrail.py` is not tripped.
 
-## Engineering checklist (verify with tools, cite primary sources)
+## Navigation, docs, and engineering checklist
 
-For every issue found, check these questions and include a **Sources** table (`Finding | Primary Source (URL or file:symbol) | Verified`) — never rely on memory alone:
-1. **Language & runner standards:** Does file/symbol naming and test structure match official ecosystem conventions (e.g., PEP 8 `snake_case`, `unittest`/`pytest` `test_*.py` discovery)?
-2. **Resource & memory safety:** Are files, sockets, and processes opened with context managers (`with`) and bounded sizes/timeouts?
-3. **Complexity & dispatch:** Are long `if`/`elif` chains replaced by lookup tables, mappings, or small helpers (check linter complexity rules like `C901`, `PLR0912`)?
-4. **Linter & static checks:** Run the stack's strict linter/typechecker (`ruff`, `eslint`, `tsc`, `clippy`) instead of trusting default settings.
-5. **No AI slop:** Are identifiers in English, free of magic numbers and redundant comments, and backed by real tests?
+Include a **Sources** table (`Finding | Primary Source (URL or file:symbol) | Verified`) — cite real evidence:
+1. **Repo navigation & stale docs:** Where did the agent search too long, hit misleading docs, or miss a nested `AGENTS.md` / `CLAUDE.md`?
+2. **Tool & token economy:** Did oversized files (> 5,000 tokens), bloated context, or noisy probes waste turns?
+3. **Language, safety & complexity:** Do naming, `with` context managers, bounded reads, and function complexity (`C901 <= 12`) hold under the stack's strict linter?
 
-## Fix the earliest deterministic layer first
+## Route fixes to the earliest layer
 
-1. Compiler, strict linter, formatter, or `pre-commit` (zero token cost).
-2. Automated test (`unittest`/`pytest`) or `hooks/guardrail.py`.
-3. An on-demand skill edit.
-4. An always-loaded rule only as a last resort, keeping `rules/AGENTS.md` and `AGENTS.md` under budget.
+1. Mechanical check: compiler, strict linter (`ruff`, `eslint`, `tsc`), formatter, or `pre-commit` hook.
+2. Automated test or `hooks/guardrail.py` rule.
+3. On-demand skill or reviewer-only guidance (for judgement rules that cannot be linted).
+4. Always-loaded rule only as a last resort (`AGENTS.md` / `rules/AGENTS.md` within budget).
 
-Flag any existing rule that is redundant or never triggered so it can be removed.
+Flag any stale doc or redundant/no-op rule for removal.

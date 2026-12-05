@@ -1,6 +1,8 @@
 # PRD: just-develop as an agent-ready package
 
-Status: approved architecture draft. Date: 2026-12-05.
+Status: historical v1 draft (`2026-12-05`).
+
+> **Note:** Superseded in part by `DECISIONS.md` #45–#47: rules moved to additive `rules/AGENTS.md` + optional `examples/personal-config/` (no `~/.agents/profile/user.md` generation), `scripts/sync-from-claude.py` was retired, and `tests/` uses standard `unittest` discovery without `leak-terms.txt` or sentence-overlap checks.
 
 ## Problem
 
@@ -56,7 +58,7 @@ Hybrid package shape: a single `skills/` folder as the source of truth, lightwei
 
 Later (v2, only with evidence of use): `just-run` (parallel ticket runner in worktrees), `just-prototype`, `just-delegate` (cross-runtime external workers).
 
-### Rules (3-layer model)
+### Rules (3-layer model — superseded by `DECISIONS.md` #46; moved to `examples/personal-config/`)
 
 1. **Core (always loaded, neutral):** `flow.md` + `shared/global.md` + lean `personal/global.md` (Scope, Commits, Code comments, Secrets, Evidence, Prior art & options, Approval gate, Questions, Shell, Freshness).
 2. **User profile (`~/.agents/profile/user.md`, outside the repo):** generated at `just-setup` from presets in `profiles/` (`junior.md`, `standard.md`, `expert.md`) + language + optional personal stack/OS preferences.
@@ -66,7 +68,7 @@ Later (v2, only with evidence of use): `just-run` (parallel ticket runner in wor
 
 A best-effort filter for destructive git commands, hook-skipping overrides and secret reads, written in a portable language (`hooks/guardrail.py`), plus git hooks as a safety net. It is a filter, not a security boundary; a sandbox is the documented way to get a boundary.
 
-## Requirements and checks
+## Requirements and checks (updated in `DECISIONS.md` #47)
 
 | Requirement | Outside judge |
 |---|---|

@@ -1,6 +1,6 @@
 ---
 name: just-code-design
-description: Design lean, deep modules and refactor safely: 6-step smallest-change ladder, domain-named files (no utils/helpers), trust-boundary safety floor, and shortcut debt markers.
+description: Use when writing, designing, or refactoring code, modules, interfaces, or file structure.
 ---
 
 # just-code-design

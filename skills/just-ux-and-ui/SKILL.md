@@ -13,5 +13,5 @@ If the repo has a design system (`DESIGN.md`, tokens, or shared components), use
 - Label controls with domain terms from the repo docs or glossary.
 - Cover all four states: loading, empty (with one clear next action), error (plain cause and recovery), and success.
 - Support keyboard navigation (`Tab`, `Enter`, `Escape`, focus-visible), WCAG 2.2 AA contrast (`4.5:1` text, `3:1` UI), and `>= 44x44` touch targets.
-- Check modified UI in a real browser (layout, user flows, and zero console errors), not just compilation.
+- Check modified UI in a real browser or live runtime (rendered layout, all 4 states, interactive flows, and zero console/network errors), not static markup or compilation alone.
 - Keep dialogs focused on one task, require confirmation for irreversible actions, and validate inputs inline with clear messages.

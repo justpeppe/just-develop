@@ -17,9 +17,10 @@ Most users can install `just-develop` directly as a plugin or skill pack from [R
 3. **Link skills locally (when testing from source):** link each `REPO/skills/just-*` folder into `~/.agents/skills/<name>` (symlink on Unix, NTFS junction on Windows), and mirror into `~/.claude/skills/<name>` if needed.
 4. **Optional personal config (`just-agents-config`):** see `examples/personal-config/` if you want to version your own personal rules and profiles in a separate personal repo.
 5. **Wire `hooks/guardrail.py` (optional `PreToolUse` safety filter):**
-   - Claude Code (`~/.claude/settings.json`): `Bash|PowerShell` matcher running `PY -X utf8 -I "REPO/hooks/guardrail.py" --client claude` (`onFailure: "block"`).
-   - Antigravity (`~/.gemini/config/hooks.json`): `PreToolUse` running `PY -X utf8 -I REPO/hooks/guardrail.py --client agy` (unquoted path with `/` separators).
-6. **Verify:** run `PY -X utf8 -I "REPO/tests/run.py"` (`exit 0`).
+   - Claude Code (`~/.claude/settings.json` or `hooks/hooks.json`): `Bash|PowerShell|Read|Grep|Glob` matcher running `PY -X utf8 -I "REPO/hooks/guardrail.py" --client claude` (`onFailure: "block"`).
+   - Antigravity (`~/.gemini/config/hooks.json` or root `hooks.json`): `PreToolUse` (`run_command|read_file|view_file|grep_search|find_by_name|call_mcp_tool`) running `PY -X utf8 -I REPO/hooks/guardrail.py --client agy` (unquoted path with `/` separators).
+   - Codex (`hooks/hooks-codex.json`): `Bash` matcher running `PY -X utf8 -I "REPO/hooks/guardrail.py" --client codex`.
+- **Verify:** run `PY -X utf8 -I "REPO/tests/run.py"`, `PY -X utf8 -I "REPO/scripts/check_token_cap.py"` (5,000-token staged-file cap), and tag-triggered releases via `.github/workflows/release.yml`.
 
 ## Project repository checklist
 
@@ -28,4 +29,4 @@ For small or exploratory repos, zero per-repo files are needed. When a repo need
 1. Exclude local agent files (`.just/`, `CODING_STANDARDS.md`) in `.git/info/exclude`.
 2. Edit only the repo's existing `CLAUDE.md` or `AGENTS.md` with stack, real test commands, and commit scopes.
 3. Add `.pre-commit-config.yaml` only when the user opts in (`bytes // 4 <= 5000` cap on new staged source files, lint/tests).
-4. Archive closed `.just/<slug>/` work outside the repo before merging to `main`.
+4. Archive confirmed finished `.just/<slug>/` plans into `.just/archive/<YYYY-MM-DD>-<slug>/` (reopenable by moving back).

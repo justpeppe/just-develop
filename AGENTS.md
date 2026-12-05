@@ -1,6 +1,6 @@
 # just-develop
 
-Public, client-agnostic setup for Antigravity and Claude Code/Desktop. Store machine-specific paths, credentials, and stack conventions in local client or target-repository configs.
+Public, client-agnostic setup for Antigravity, Claude Code/Desktop, and Codex. Store machine-specific paths, credentials, and stack conventions in local client or target-repository configs.
 
 ## High-risk areas
 
@@ -10,8 +10,8 @@ Public, client-agnostic setup for Antigravity and Claude Code/Desktop. Store mac
 ## Branching, hygiene, and commits
 
 - Name the active branch `<type>/<slug>` (two levels, lowercase; `<type>` is `feat`, `fix`, `refactor`, `docs`, `test`, or `chore`).
-- Commits add a required scope after the type: `flow`, `hooks`, `scripts`, `skills`, `docs`, or `tests`.
-- Keep `.just/` strictly for active multi-step specs and tickets; remove closed work before final merge to `main`.
+- Commits use `<type>(<scope>): <description>` (scopes: `flow`, `hooks`, `scripts`, `skills`, `docs`, `tests`) or `merge: <description>`.
+- Keep `.just/` strictly for active plans/tasks and local archives (`.just/archive/<YYYY-MM-DD>-<slug>/`); `.just/` is gitignored.
 
 ## Verification
 

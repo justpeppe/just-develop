@@ -1,6 +1,6 @@
 # Workflow
 
-Read `~/.agents/profile/user.md` if it exists; keep always-on rule files under 200 lines total.
+Keep always-on rule files under 200 lines total.
 
 ## Tracks
 
@@ -17,4 +17,4 @@ For any change request, any yes below means Guided Plan (`just-develop`); all no
 
 - Stay on the active `<type>/<slug>` branch; leave branch creation, switching, `main`, merges, and pushes to the user (except isolated parallel worktrees).
 - **Backpressure:** compiler, real tests, and data invariants are the outside judge; "green" means the whole suite, not just the changed file. Keep checks strict (pause if a check itself is wrong), max 3 retries.
-- **Circuit breaker:** pause and ask the user when code disproves a spec assumption, retries hit 3, an irreversible choice arises, or a UI screen needs visual sign-off.
+- **Circuit breaker:** pause and ask the user when code disproves a plan assumption, retries hit 3, an irreversible choice arises, or a UI screen needs visual sign-off.
