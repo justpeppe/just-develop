@@ -1,0 +1,37 @@
+{
+  "name": "just-develop",
+  "version": "0.0.1",
+  "description": "Cross-agent engineering workflow: ask, design, build in vertical tickets, test, review, and ship or hand off cleanly.",
+  "author": {
+    "name": "just-develop contributors"
+  },
+  "homepage": "https://github.com/just-develop/just-develop",
+  "repository": "https://github.com/just-develop/just-develop",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "workflow",
+    "tdd",
+    "debugging",
+    "code-review",
+    "handoff"
+  ],
+  "skills": "./skills/",
+  "hooks": {},
+  "interface": {
+    "displayName": "just-develop",
+    "shortDescription": "Structured ask-design-build-verify-ship workflow for coding agents",
+    "developerName": "just-develop contributors",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "/just-ask",
+      "Help me plan and build a change safely."
+    ],
+    "websiteURL": "https://github.com/just-develop/just-develop"
+  }
+}

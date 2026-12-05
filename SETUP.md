@@ -1,0 +1,31 @@
+# Contributor & Local Hook Setup
+
+Most users can install `just-develop` directly as a plugin or skill pack from [README.md](README.md) with zero extra setup. Follow this guide when developing `just-develop` itself or wiring `hooks/guardrail.py` manually on macOS, Linux, or Windows. `REPO` is the directory containing this file.
+
+## Operating rules
+
+- Resolve `PY` (`python` if available, else `python3`) and run repo scripts with `PY -X utf8 -I`.
+- Back up existing local config files as `<file>.bak-<YYYYMMDD>` before editing.
+- Keep machine paths, credentials, and personal configs out of `REPO`.
+
+## Contributor Install
+
+1. **Prerequisites:** `git`, `PY` (`python >= 3.10`), and your client (`~/.claude`, `~/.gemini/config`, or Codex).
+2. **Enable repo git hooks:**
+   - `git -C REPO config core.hooksPath hooks/git`
+   - `git -C REPO config fetch.prune true`
+3. **Link skills locally (when testing from source):** link each `REPO/skills/just-*` folder into `~/.agents/skills/<name>` (symlink on Unix, NTFS junction on Windows), and mirror into `~/.claude/skills/<name>` if needed.
+4. **Optional personal config (`just-agents-config`):** see `examples/personal-config/` if you want to version your own personal rules and profiles in a separate personal repo.
+5. **Wire `hooks/guardrail.py` (optional `PreToolUse` safety filter):**
+   - Claude Code (`~/.claude/settings.json`): `Bash|PowerShell` matcher running `PY -X utf8 -I "REPO/hooks/guardrail.py" --client claude` (`onFailure: "block"`).
+   - Antigravity (`~/.gemini/config/hooks.json`): `PreToolUse` running `PY -X utf8 -I REPO/hooks/guardrail.py --client agy` (unquoted path with `/` separators).
+6. **Verify:** run `PY -X utf8 -I "REPO/tests/run.py"` (`exit 0`).
+
+## Project repository checklist
+
+For small or exploratory repos, zero per-repo files are needed. When a repo needs team conventions, run `/just-setup` to apply only what fits:
+
+1. Exclude local agent files (`.just/`, `CODING_STANDARDS.md`) in `.git/info/exclude`.
+2. Edit only the repo's existing `CLAUDE.md` or `AGENTS.md` with stack, real test commands, and commit scopes.
+3. Add `.pre-commit-config.yaml` only when the user opts in (`bytes // 4 <= 5000` cap on new staged source files, lint/tests).
+4. Archive closed `.just/<slug>/` work outside the repo before merging to `main`.

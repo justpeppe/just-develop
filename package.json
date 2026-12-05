@@ -1,0 +1,14 @@
+{
+  "name": "just-develop",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "changeset": "changeset",
+    "version": "changeset version",
+    "release-tag": "changeset git-tag",
+    "check-version": "node scripts/check-version.mjs"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^3.1.0"
+  }
+}

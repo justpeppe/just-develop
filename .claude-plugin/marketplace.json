@@ -1,0 +1,13 @@
+{
+  "name": "just-develop",
+  "owner": {
+    "name": "just-develop contributors"
+  },
+  "plugins": [
+    {
+      "name": "just-develop",
+      "source": "./",
+      "description": "Cross-agent engineering workflow for Claude Code, Codex, and Antigravity."
+    }
+  ]
+}
