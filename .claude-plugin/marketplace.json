@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "just-develop",
-      "version": "0.0.1",
+      "version": "0.1.0",
       "source": "./",
       "description": "Cross-agent engineering workflow: ask, plan, build, test, review, and ship or hand off cleanly."
     }
