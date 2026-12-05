@@ -65,7 +65,8 @@ Start with `/just-ask` (or state your goal directly). Tasks route automatically:
 | [`rules/AGENTS.md`](rules/AGENTS.md) | Compact plugin rules (non-invasive, additive only) |
 | `examples/personal-config/` | Optional personal config example (`flow.md`, `shared/`, `personal/`, `profiles/`) for a separate personal repo |
 | `skills/` | All 14 v1 `just-*` skills |
-| [`hooks.json`](hooks.json), [`hooks/guardrail.py`](hooks/guardrail.py), `hooks/git/` | Best-effort `PreToolUse` filter (git, hook overrides, secrets, large `.jsonl`) for Antigravity, Claude Code, and Codex, plus git hooks |
+| [`hooks.json`](hooks.json), [`hooks/guardrail.py`](hooks/guardrail.py), `hooks/guardrail_lib/`, `hooks/git/` | Best-effort `PreToolUse` filter (git, hook overrides, secrets, large `.jsonl`) for Antigravity, Claude Code, and Codex, plus git hooks |
+| [`scripts/`](scripts/check_token_cap.py) | 5,000-token staged-file cap (`check_token_cap.py`) and Changesets version/manifest checks |
 | `.claude-plugin/`, `.codex-plugin/`, `.antigravity-plugin/` | Per-client plugin manifests |
 | `tests/` | Modular verification suite (`python -X utf8 -I tests/run.py`) |
 | [`SOURCES.md`](SOURCES.md), [`DECISIONS.md`](DECISIONS.md) | Dated primary sources and architectural decision log |

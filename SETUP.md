@@ -20,7 +20,7 @@ Most users can install `just-develop` directly as a plugin or skill pack from [R
    - Claude Code (`~/.claude/settings.json` or `hooks/hooks.json`): `Bash|PowerShell|Read|Grep|Glob` matcher running `PY -X utf8 -I "REPO/hooks/guardrail.py" --client claude` (`onFailure: "block"`).
    - Antigravity (`~/.gemini/config/hooks.json` or root `hooks.json`): `PreToolUse` (`run_command|read_file|view_file|grep_search|find_by_name|call_mcp_tool`) running `PY -X utf8 -I REPO/hooks/guardrail.py --client agy` (unquoted path with `/` separators).
    - Codex (`hooks/hooks-codex.json`): `Bash` matcher running `PY -X utf8 -I "REPO/hooks/guardrail.py" --client codex`.
-6. **Verify:** run `PY -X utf8 -I "REPO/tests/run.py"` (`exit 0`).
+- **Verify:** run `PY -X utf8 -I "REPO/tests/run.py"`, `PY -X utf8 -I "REPO/scripts/check_token_cap.py"` (5,000-token staged-file cap), and tag-triggered releases via `.github/workflows/release.yml`.
 
 ## Project repository checklist
 
