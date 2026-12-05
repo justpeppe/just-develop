@@ -12,7 +12,7 @@ Close a feature branch without bypassing hooks, `guardrail.py`, or user control 
 3. Check `.just/` for any unarchived `<slug>/` folder (ignoring `archive/` and `research/`); ask the user if everything works as expected, and on confirmation move finished `.just/<slug>/` folders into `.just/archive/<YYYY-MM-DD>-<slug>/` (reopenable by moving back to `.just/<slug>/`).
 4. Draft a short PR note (write to a temp file for `gh pr create --body-file`, never heredocs) covering: Summary (1 to 3 bullets), Evidence (before/after behavior and exact commands run), and Risk (`Door: two-way | one-way`, `Blast radius: <scope>`). If `Door: one-way`, suggest splitting into two stacked PRs (reversible expand first, irreversible switch and cleanup second).
 
-Never run `git push`, `git merge`, `git checkout`, `git branch -D`, or `--no-verify`. Present three options with exact copy-paste commands for the user:
-1. Open a Pull Request (default): `git push -u origin HEAD` and `gh pr create --body-file <file>`.
-2. Merge locally: switch to `main`, merge `--no-ff`, and delete the feature branch.
+Never run `git push`, `git merge`, `git checkout`, `git branch -D`, or `--no-verify`. Present three options with exact copy-paste commands (chained with `&&` so failures stop) for the user:
+1. Open a Pull Request (default): `git push -u origin HEAD && gh pr create --body-file <file>`.
+2. Merge locally: switch to `main`, `git merge --no-ff --no-edit <branch>`, and delete the feature branch.
 3. Keep the branch local as-is.
