@@ -1,13 +1,15 @@
 {
   "name": "just-develop",
+  "description": "Cross-agent engineering workflow: ask, plan, build, test, review, and ship or hand off cleanly.",
   "owner": {
     "name": "just-develop contributors"
   },
   "plugins": [
     {
       "name": "just-develop",
+      "version": "0.0.1",
       "source": "./",
-      "description": "Cross-agent engineering workflow for Claude Code, Codex, and Antigravity."
+      "description": "Cross-agent engineering workflow: ask, plan, build, test, review, and ship or hand off cleanly."
     }
   ]
 }
