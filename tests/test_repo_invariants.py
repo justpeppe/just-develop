@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -142,6 +143,74 @@ class TestRepoInvariants(unittest.TestCase):
                 rel = target.split("#", 1)[0]
                 if rel:
                     self.assertTrue((md.parent / rel).exists(), f"{md}: missing {rel}")
+
+    def test_token_cap_script_and_hook_file_sizes(self) -> None:
+        cap_script = REPO_ROOT / "scripts" / "check_token_cap.py"
+        self.assertTrue(cap_script.is_file())
+        for folder in ("hooks", "scripts", "tests"):
+            for py_file in (REPO_ROOT / folder).rglob("*.py"):
+                self.assertLessEqual(
+                    py_file.stat().st_size,
+                    20000,
+                    f"{py_file} exceeds 5,000-token (20 KB) cap",
+                )
+
+        def run_cap(*args: str) -> subprocess.CompletedProcess[str]:
+            return subprocess.run(
+                [sys.executable, "-X", "utf8", "-I", str(cap_script), *args],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+
+        with tempfile.TemporaryDirectory() as td:
+            td_path = Path(td)
+            small = td_path / "small.py"
+            big = td_path / "big.py"
+            lock = td_path / "package-lock.json"
+            nul_bin = td_path / "blob.bin"
+            minified = td_path / "bundle.min.js"
+            small.write_bytes(b"a" * 100)
+            big.write_bytes(b"a" * 20001)
+            lock.write_bytes(b"a" * 30000)
+            nul_bin.write_bytes(b"\x00" * 30000)
+            minified.write_bytes(b"a" * 30000)
+
+            self.assertEqual(
+                run_cap(
+                    "--files", str(small), str(lock), str(nul_bin), str(minified)
+                ).returncode,
+                0,
+            )
+            res_fail = run_cap("--files", str(big))
+            self.assertEqual(res_fail.returncode, 1)
+            self.assertIn("Split it", res_fail.stderr)
+            missing_rc = run_cap("--files", str(td_path / "missing.py")).returncode
+            self.assertNotEqual(missing_rc, 0)
+            self.assertNotEqual(run_cap("--unknown-flag").returncode, 0)
+
+            # Verify staged blob mode inspects index content, not unstaged edits.
+            git_env = _clean_git_env()
+            subprocess.run(
+                ["git", "init", td], capture_output=True, env=git_env, check=True
+            )
+            big.write_bytes(b"a" * 20001)
+            subprocess.run(
+                ["git", "-C", td, "add", "big.py"],
+                capture_output=True,
+                env=git_env,
+                check=True,
+            )
+            big.write_bytes(b"a" * 10)  # trimmed in working tree, still >20 KB in index
+            staged_fail = subprocess.run(
+                [sys.executable, "-X", "utf8", "-I", str(cap_script)],
+                cwd=td,
+                capture_output=True,
+                text=True,
+                env=git_env,
+                check=False,
+            )
+            self.assertEqual(staged_fail.returncode, 1)
 
 
 if __name__ == "__main__":
