@@ -11,6 +11,7 @@ Most users can install `just-develop` directly as a plugin or skill pack from [R
 ## Contributor Install
 
 1. **Prerequisites:** `git`, `PY` (`python >= 3.10`), and your client (`~/.claude`, `~/.gemini/config`, or Codex).
+   - **Optional CLI tools:** `ruff` (`pip install ruff`) for local `pre-commit` linting (`C901 <= 12`), and `ripgrep` (`rg`) for faster terminal search (macOS: `brew install ripgrep`; Linux: `apt`/`dnf`/`pacman install ripgrep`; Windows: `winget install BurntSushi.ripgrep.MSVC` or `scoop`/`choco install ripgrep`).
 2. **Enable repo git hooks:**
    - `git -C REPO config core.hooksPath hooks/git`
    - `git -C REPO config fetch.prune true`

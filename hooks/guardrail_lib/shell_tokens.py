@@ -1,7 +1,7 @@
 """Quote-aware shell command tokenizer shared by git and secret checks."""
 
-from dataclasses import dataclass
 import re
+from dataclasses import dataclass
 
 HEREDOC_RE = re.compile(
     r"<<-?\s*['\"]?(\w+)['\"]?([^\n]*)\n.*?\n\1[ \t]*(?=\n|$)", re.DOTALL

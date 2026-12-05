@@ -6,7 +6,7 @@ PY=$(command -v python || command -v python3)
 "$PY" -X utf8 -I tests/run.py || exit 1
 "$PY" -X utf8 -I scripts/check_token_cap.py || exit 1
 if command -v ruff >/dev/null 2>&1; then
-  ruff check --select E,F,B,C901 --config "lint.mccabe.max-complexity=12" hooks tests scripts || exit 1
+  ruff check --select E,F,B,C901,I --config "lint.mccabe.max-complexity=12" hooks tests scripts || exit 1
 fi
 [ "$(git hash-object "$i")" = "$h" ] || { echo "pre-commit: tests modified the git index"; exit 1; }
 

@@ -1,9 +1,9 @@
 """Fail when any staged authored file exceeds 5,000 estimated tokens (20,000 B)."""
 
 import argparse
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
 
 MAX_TOKENS = 5000
 MAX_BYTES = MAX_TOKENS * 4
