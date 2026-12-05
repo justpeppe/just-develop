@@ -22,6 +22,7 @@ When the user hits divergent branches, merge conflicts, or a blocked hook:
 ## Routing
 
 - Repo setup or migration: suggest `/just-setup`
+- Throwaway logic or visual UI prototype: suggest `/just-prototype`
 - Standalone research or docs/API investigation: load `just-research`
 - Building, changing, or refactoring: load `just-develop`
 - Bug or slowdown: load `just-debug`
