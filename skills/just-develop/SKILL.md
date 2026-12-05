@@ -26,7 +26,7 @@ Route by three yes/no questions (any yes means Guided Plan; all no means Direct 
 
 When question 1 is yes or technical uncertainty remains, run `just-aim-higher` first (skip only if the user writes `skip`).
 
-Ask focused clarifying questions until requirements and verification boundaries are clear. Then write `.just/<slug>/plan.md` containing:
+Ask focused clarifying questions until requirements and verification boundaries are clear, check any nested `AGENTS.md`/`CLAUDE.md` in touched paths, and answer *"How do we make this autonomously verifiable E2E?"*. For `Reversible: no` (`One-Way Door`) changes, plan **Expand → Migrate → Contract** slices before coding. Then write `.just/<slug>/plan.md` containing:
 - Goal: 2–3 lines on what works when done.
 - Decisions: non-trivial choices with cited primary sources (`Prior art` URLs, PEPs/RFCs, or official style guides; omit if none).
 - Out of scope: what stays untouched.
@@ -41,9 +41,11 @@ Before executing a multi-phase or risky plan, launch one fresh-context subagent 
 ## 4. Execute and verify
 
 Work through ready tasks using `just-code-design` and `just-test-driven-development`:
-- Run one fresh execution worker per task (use a strong/reasoning model for design/review, a fast model for read-only checks, and an execution model for coding; set `model:` on every dispatch). Run serially on shared build/test resources; parallelize in worktrees only with isolated builds/tests.
-- Pass each worker only its task block (never full chat history), commit each verified task locally on the active branch, and check off completed tasks in `plan.md` (and `tasks/<NN>-<slug>.md` if split) with `commit: <short-sha>` so any step can be inspected or reverted later.
-- `Review: quick` runs build, tests, and diff self-check; `Review: standard` runs `just-review` (strong/reasoning model, max 2 blocker fix rounds). Workers and reviewers end with `Open questions and assumptions`. Run a read-only strong/reasoning audit before stateful/data ops or risky multi-step Direct commits.
+- Run one fresh execution worker per task (strong/reasoning model for design/review, fast model for read-only checks, execution model for coding; set `model:` on every dispatch). Run serially on shared build/test resources; before parallelizing in `git worktree`s, verify zero file overlap, then integrate verified commits via `git cherry-pick <sha>` and remove the worktree.
+- **Orchestrator ↔ subagent token economy:** pass each worker only its task block and exact file paths (never full chat history or pasted file contents), and require terse structured replies (changed files, `commit: <short-sha>`, exact verify output, `Open questions and assumptions`).
+- Commit each verified task locally on the active branch and check off completed tasks in `plan.md` (and `tasks/<NN>-<slug>.md` if split) with `commit: <short-sha>` so any step can be inspected or reverted later.
+- After `/compact` or session reset, re-read `.just/<slug>/plan.md` and `git log --oneline -n 10` before continuing. Never mark timed-out, failed, or `unverifiable` workers complete or retry blindly.
+- `Review: quick` runs build, tests, and diff self-check; `Review: standard` runs `just-review` (strong/reasoning model, max 2 blocker fix rounds). Run a read-only strong/reasoning audit before stateful/data ops or risky multi-step Direct commits.
 - Check modified UI against `just-ux-and-ui`.
 - Never claim completion without running the full suite in this turn and reading exit code `0`.
 
