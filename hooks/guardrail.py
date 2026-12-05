@@ -6,10 +6,10 @@ JSONL transcripts (> 100 KB without a <= 100-line range).
 """
 
 import argparse
-from dataclasses import dataclass
 import json
-from pathlib import Path
 import sys
+from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 # Isolated mode (-I) omits the script directory from sys.path.

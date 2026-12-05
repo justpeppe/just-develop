@@ -1,8 +1,8 @@
 """Standard unittest discovery entrypoint for just-develop."""
 
-from pathlib import Path
 import sys
 import unittest
+from pathlib import Path
 
 
 def main() -> None:

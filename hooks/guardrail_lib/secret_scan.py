@@ -1,7 +1,7 @@
 """Project secret scanning and safe inspection CLI whitelist."""
 
-from dataclasses import dataclass
 import re
+from dataclasses import dataclass
 from typing import Any
 
 from guardrail_lib.git_policy import (

@@ -1,7 +1,7 @@
 """Dangerous git command and shell wrapper detection policy."""
 
-from dataclasses import dataclass
 import re
+from dataclasses import dataclass
 
 from guardrail_lib.shell_tokens import (
     SimpleCommand,

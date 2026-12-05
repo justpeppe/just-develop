@@ -18,4 +18,4 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -X utf8 -I tests/run.py
-      - run: pip install ruff && ruff check --select E,F,B,C901 --config "lint.mccabe.max-complexity=12" hooks tests scripts
+      - run: pip install ruff && ruff check --select E,F,B,C901,I --config "lint.mccabe.max-complexity=12" hooks tests scripts

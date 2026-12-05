@@ -1,13 +1,13 @@
 """Repository invariants: git hooks and always-loaded line budgets."""
 
 import os
-from pathlib import Path
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 ALWAYS_LOADED_FILES = ("AGENTS.md", "rules/AGENTS.md")
@@ -132,8 +132,10 @@ class TestRepoInvariants(unittest.TestCase):
                     self.assertIn(ref, skill_dirs, f"{skill_md}: broken {ref}")
 
         top_docs = ("README.md", "SETUP.md", "AGENTS.md", "rules/AGENTS.md")
-        md_files = [REPO_ROOT / p for p in top_docs] + sorted(
-            (REPO_ROOT / "skills").glob("*/SKILL.md")
+        md_files = (
+            [REPO_ROOT / p for p in top_docs]
+            + sorted((REPO_ROOT / "docs").glob("*.md"))
+            + sorted((REPO_ROOT / "skills").glob("*/SKILL.md"))
         )
         for md in md_files:
             txt = md.read_text(encoding="utf-8")

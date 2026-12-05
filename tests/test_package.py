@@ -1,9 +1,9 @@
 """Package manifest, hook schema, and skill frontmatter tests."""
 
 import json
-from pathlib import Path
 import re
 import unittest
+from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 MAX_DESC_BYTES = 250
