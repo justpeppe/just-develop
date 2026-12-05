@@ -62,6 +62,7 @@ Start with `/just-ask` (or state your goal directly). Tasks route automatically:
 | `just-setup` | Manual | Optional per-repo setup, `.just/` exclusion, pre-commit, and client manifests |
 | `just-handoff` | Manual | One-way session transfer in `$TMPDIR` with secret redaction |
 | `just-create` | Manual | Create a skill, rule, hook, or script following `SOURCES.md` and budgets |
+| `just-prototype` | Manual | Throwaway logic HTML or visual UI exploration in `.just/playground/` |
 | `just-retro` | Manual | Environment-first retrospective prioritizing deterministic checks |
 
 ## Layout
@@ -70,7 +71,7 @@ Start with `/just-ask` (or state your goal directly). Tasks route automatically:
 |---|---|
 | [`rules/AGENTS.md`](rules/AGENTS.md) | Compact plugin rules (non-invasive, additive only) |
 | `examples/personal-config/` | Optional personal config example (`flow.md`, `shared/`, `personal/`, `profiles/`) for a separate personal repo |
-| `skills/` | All 14 v1 `just-*` skills |
+| `skills/` | All 15 v1 `just-*` skills |
 | [`hooks.json`](hooks.json), [`hooks/guardrail.py`](hooks/guardrail.py), `hooks/guardrail_lib/`, `hooks/git/` | Best-effort `PreToolUse` filter (git, hook overrides, secrets, large `.jsonl`) for Antigravity, Claude Code, and Codex, plus git hooks |
 | [`scripts/`](scripts/check_token_cap.py) | 5,000-token staged-file cap (`check_token_cap.py`) and Changesets version/manifest checks |
 | `.claude-plugin/`, `.codex-plugin/`, `.antigravity-plugin/` | Per-client plugin manifests |
