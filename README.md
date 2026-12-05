@@ -21,9 +21,15 @@ Pick one install method per client (installing both a plugin and loose skills du
   codex plugin add just-develop
   ```
 - **Antigravity:**
-  ```sh
-  agy plugin install https://github.com/justpeppe/just-develop
-  ```
+  - **Antigravity 2.0 UI:** open the **Plugins** panel and install from `https://github.com/justpeppe/just-develop`.
+  - **Antigravity CLI** (if `agy` is not on `PATH`, call `~/.gemini/bin/agy` on macOS/Linux):
+    ```sh
+    agy plugin install https://github.com/justpeppe/just-develop
+    ```
+    To update via CLI:
+    ```sh
+    agy plugin uninstall just-develop && agy plugin install https://github.com/justpeppe/just-develop
+    ```
 - **Any client (editable skill files):**
   ```sh
   npx skills@latest add justpeppe/just-develop
