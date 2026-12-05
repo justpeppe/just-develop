@@ -29,4 +29,4 @@ For small or exploratory repos, zero per-repo files are needed. When a repo need
 1. Exclude local agent files (`.just/`, `CODING_STANDARDS.md`) in `.git/info/exclude`.
 2. Edit only the repo's existing `CLAUDE.md` or `AGENTS.md` with stack, real test commands, and commit scopes.
 3. Add `.pre-commit-config.yaml` only when the user opts in (`bytes // 4 <= 5000` cap on new staged source files, lint/tests).
-4. Archive closed `.just/<slug>/` work outside the repo before merging to `main`.
+4. Archive confirmed finished `.just/<slug>/` plans into `.just/archive/<YYYY-MM-DD>-<slug>/` (reopenable by moving back).

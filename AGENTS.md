@@ -11,7 +11,7 @@ Public, client-agnostic setup for Antigravity, Claude Code/Desktop, and Codex. S
 
 - Name the active branch `<type>/<slug>` (two levels, lowercase; `<type>` is `feat`, `fix`, `refactor`, `docs`, `test`, or `chore`).
 - Commits use `<type>(<scope>): <description>` (scopes: `flow`, `hooks`, `scripts`, `skills`, `docs`, `tests`) or `merge: <description>`.
-- Keep `.just/` strictly for active multi-step plans and tasks; remove closed work before final merge to `main`.
+- Keep `.just/` strictly for active plans/tasks and local archives (`.just/archive/<YYYY-MM-DD>-<slug>/`); `.just/` is gitignored.
 
 ## Verification
 

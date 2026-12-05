@@ -44,6 +44,7 @@ Start with `/just-ask` (or state your goal directly). Tasks route automatically:
 | Skill | Invocation | Purpose |
 |---|---|---|
 | `just-ask` | Auto | Front door: clarifying rounds, plain-word explanations, read-only Git First-Aid, routing |
+| `just-research` | Auto | Background primary-source research saved with `Verified: YYYY-MM-DD` citations |
 | `just-develop` | Auto | Direct vs Guided Plan (`.just/<slug>/plan.md` + optional `tasks/`), worker orchestration, verify |
 | `just-aim-higher` | Auto | Prior-art survey, mature packages, and 2–3 options with outside judges |
 | `just-code-design` | Auto | 6-step smallest-change ladder, domain-named files, `shortcut:` debt markers |
@@ -63,7 +64,7 @@ Start with `/just-ask` (or state your goal directly). Tasks route automatically:
 |---|---|
 | [`rules/AGENTS.md`](rules/AGENTS.md) | Compact plugin rules (non-invasive, additive only) |
 | `examples/personal-config/` | Optional personal config example (`flow.md`, `shared/`, `personal/`, `profiles/`) for a separate personal repo |
-| `skills/` | All 13 v1 `just-*` skills |
+| `skills/` | All 14 v1 `just-*` skills |
 | [`hooks.json`](hooks.json), [`hooks/guardrail.py`](hooks/guardrail.py), `hooks/git/` | Best-effort `PreToolUse` filter (git, hook overrides, secrets, large `.jsonl`) for Antigravity, Claude Code, and Codex, plus git hooks |
 | `.claude-plugin/`, `.codex-plugin/`, `.antigravity-plugin/` | Per-client plugin manifests |
 | `tests/` | Modular verification suite (`python -X utf8 -I tests/run.py`) |

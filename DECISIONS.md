@@ -151,3 +151,16 @@ Key design choices for `just-develop`. Historical v1/v2 decisions are summarized
 
 **Sources:** Internal senior code-quality & standards audit (`2026-12-05`); Antigravity `agy-customizations/docs/{hooks,plugins}.md`, Claude Code `code.claude.com/docs`, OpenAI Codex `developers.openai.com/codex` (`Verified: 2026-12-05`).
 
+## 48. Agent-Managed `.just/archive/` and `just-research` Skill (`2026-12-05`)
+
+**Choice:**
+1. Replace manual `.just/<slug>/` removal reminders with an agent-managed close step in [`skills/just-develop/SKILL.md`](skills/just-develop/SKILL.md) and [`skills/just-ship/SKILL.md`](skills/just-ship/SKILL.md): ask the user if everything works as expected, then move finished plans into `.just/archive/<YYYY-MM-DD>-<slug>/` (local/gitignored, reopenable by moving back to `.just/<slug>/`).
+2. Add [`skills/just-research/SKILL.md`](skills/just-research/SKILL.md) (bringing v1 to 14 skills) to delegate standalone primary-source research to a fresh-context background subagent, saving into the repo's existing research folder if present or `.just/research/<YYYY-MM-DD>-<slug>.md` otherwise.
+
+| Pros | Cons |
+|---|---|
+| Preserves finished plans locally in `.just/archive/` for quick reopen without polluting git history | Archived plans live only on the local machine unless copied out |
+| Separates open-ended primary-source research (`just-research`) from design option generation (`just-aim-higher`) | Adds one more auto-invoked skill descriptor (~143 B) |
+
+**Sources:** `mattpocock/skills` (`research`), `just-develop` workflow review (`2026-12-05`).
+

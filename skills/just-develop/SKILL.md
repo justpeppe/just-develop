@@ -47,4 +47,4 @@ Work through ready tasks using `just-code-design` and `just-test-driven-developm
 - Check modified UI against `just-ux-and-ui`.
 - Never claim completion without running the full suite in this turn and reading exit code `0`.
 
-Summarize the changes, print exact passing commands, and hand off to `just-ship` (which reminds the user to archive `.just/<slug>/` outside the repo before merging to `main`).
+Summarize the changes and print exact passing commands. Ask the user if everything works as expected; on confirmation, archive `.just/<slug>/` into `.just/archive/<YYYY-MM-DD>-<slug>/` (reopenable anytime by moving it back to `.just/<slug>/`), then hand off to `just-ship`.
