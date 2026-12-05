@@ -132,8 +132,10 @@ class TestRepoInvariants(unittest.TestCase):
                     self.assertIn(ref, skill_dirs, f"{skill_md}: broken {ref}")
 
         top_docs = ("README.md", "SETUP.md", "AGENTS.md", "rules/AGENTS.md")
-        md_files = [REPO_ROOT / p for p in top_docs] + sorted(
-            (REPO_ROOT / "skills").glob("*/SKILL.md")
+        md_files = (
+            [REPO_ROOT / p for p in top_docs]
+            + sorted((REPO_ROOT / "docs").glob("*.md"))
+            + sorted((REPO_ROOT / "skills").glob("*/SKILL.md"))
         )
         for md in md_files:
             txt = md.read_text(encoding="utf-8")
