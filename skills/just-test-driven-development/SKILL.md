@@ -1,6 +1,6 @@
 ---
 name: just-test-driven-development
-description: Test-driven development on agreed public seams: Red-Green-Refactor one behavior at a time, focused on non-trivial invariants without tautological or mock-only tests.
+description: Use when adding or changing non-trivial behavior, parsers, invariants, or bug regression tests.
 ---
 
 # just-test-driven-development

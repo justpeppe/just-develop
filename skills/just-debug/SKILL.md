@@ -1,6 +1,6 @@
 ---
 name: just-debug
-description: Systematic 4-phase debugging: build a fast red repro, form 3-5 falsifiable hypotheses, isolate with temporary [DEBUG-xxxx] probes, verify fix, and break at 3 failed attempts.
+description: Use when diagnosing a bug, failing test, error, regression, or slowdown where the root cause is not yet proven.
 ---
 
 # just-debug

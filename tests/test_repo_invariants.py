@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -118,6 +119,29 @@ class TestRepoInvariants(unittest.TestCase):
             for rel in ALWAYS_LOADED_FILES
         )
         self.assertLess(total_lines, ALWAYS_LOADED_MAX_LINES)
+
+    def test_skill_references_and_links(self) -> None:
+        skill_dirs = {p.parent.name for p in (REPO_ROOT / "skills").glob("*/SKILL.md")}
+        non_skill_just_names = {"just-agents-config"}
+        for skill_md in sorted((REPO_ROOT / "skills").glob("*/SKILL.md")):
+            txt = skill_md.read_text(encoding="utf-8")
+            self.assertNotIn("writing-for-agents", txt, str(skill_md))
+            for ref in re.findall(r"`(just-[a-z0-9-]+)`", txt):
+                if ref not in non_skill_just_names:
+                    self.assertIn(ref, skill_dirs, f"{skill_md}: broken {ref}")
+
+        top_docs = ("README.md", "SETUP.md", "AGENTS.md", "rules/AGENTS.md")
+        md_files = [REPO_ROOT / p for p in top_docs] + sorted(
+            (REPO_ROOT / "skills").glob("*/SKILL.md")
+        )
+        for md in md_files:
+            txt = md.read_text(encoding="utf-8")
+            for target in re.findall(r"\[[^\]]+\]\(([^)]+)\)", txt):
+                if target.startswith(("http://", "https://", "#", "mailto:")):
+                    continue
+                rel = target.split("#", 1)[0]
+                if rel:
+                    self.assertTrue((md.parent / rel).exists(), f"{md}: missing {rel}")
 
 
 if __name__ == "__main__":

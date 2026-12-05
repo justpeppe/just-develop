@@ -1,6 +1,6 @@
 ---
 name: just-review
-description: Fresh-context reviewer unifying 2-axis diff review (Standards + Spec + connected callers), whole-repo audit, and shortcut debt ledger in plain-language 4-part findings.
+description: Use when reviewing a diff, branch, or PR, auditing a codebase for bloat or bugs, or listing shortcut debt.
 ---
 
 # just-review

@@ -1,6 +1,6 @@
 ---
 name: just-ship
-description: Finish a feature branch cleanly: verify full test suite, check .just/ archival, draft risk-aware PR notes, and present manual git options respecting hooks and guardrail.
+description: Use when finishing a feature branch, preparing a PR, or checking release readiness.
 ---
 
 # just-ship

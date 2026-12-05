@@ -1,6 +1,6 @@
 ---
 name: just-develop
-description: Route tasks: Direct track for clear fixes, or Guided Plan track (.just/<slug>/plan.md + optional tasks/ for large or parallel work) with verification and review. Trigger on /just-develop or /plan.
+description: Use when planning, implementing, or orchestrating a code change, feature, refactor, or multi-step task (/just-develop or /plan).
 ---
 
 # just-develop
