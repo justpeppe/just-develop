@@ -131,6 +131,7 @@ CMD_DENY = (
     "powershell -Command \"& 'git' push\"",
     "powershell -Command \"&'git' checkout -b x\"",
     "powershell -Command \"& 'C:\\Program Files\\Git\\bin\\git.exe' push\"",
+    'powershell -ExecutionPolicy Bypass -Command "git push"',
     'Write-Output @"\n$(git merge dev)\n"@',
     'Write-Output @"\n`git push`\n"@',
     'git commit -m "C:\\dir\\" && git push && echo "',
@@ -178,6 +179,14 @@ CMD_DENY = (
     # Audit regression bypasses.
     'bash -c \'git commit -m "a;b" -n\'',
     'sh -c "bash -c \'git push\'"',
+    'sh -c "bash -c \\"git push\\""',
+    "sh -ce 'git push'",
+    "bash -ce 'git push'",
+    'Write-Host "hi`"" ; git push',
+    "git 2>&1 push",
+    "git commit 2>&1 -n",
+    "/usr/bin/env git push",
+    'SKIP=ruff bash -c "git commit -m x"',
 )
 
 CMD_ALLOW = (
@@ -238,6 +247,7 @@ CMD_ALLOW = (
     "cat <<'EOF'\ngit push\nEOF",
     "Set-Content out.txt @'\ngit push\n'@",
     'Write-Output @"\ngit merge dev\n"@',
+    'powershell -ExecutionPolicy Bypass -Command "git status"',
 )
 
 SEC_CMD_DENY = (
@@ -282,9 +292,17 @@ SEC_CMD_DENY = (
     "Get-Content a.txt,settings.ini",
     # Audit regression bypasses.
     'echo "SECRET=1" > .env',
+    'echo "hi`"" > .env',
     "ls > settings.ini",
     "findstr foo bar.txt /app/.env",
     "cat !settings.ini",
+    "rg --file=pat.txt .env",
+    "rg -fpat.txt .env",
+    "rg -nf pat.txt .env",
+    "rg -nfpat.txt .env",
+    "rg -ng .env foo",
+    "grep --file=pat.txt .env",
+    'git commit -am"team" .env',
 )
 
 SEC_CMD_ALLOW = (
@@ -296,6 +314,7 @@ SEC_CMD_ALLOW = (
     'rg --glob="!*.ini" foo',
     "rg -g=!*.ini foo",
     'git commit -m "note about .ini and .env"',
+    'git commit -am "fix .ini prose"',
     'git -C repo commit -am "line1\nfix config.ini and .env.local"',
     "echo settings.ini",
     'git log --grep="settings.ini"',

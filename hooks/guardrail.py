@@ -163,11 +163,14 @@ LAUNCHER_VALUE_FLAGS = {
     "env": frozenset({"-u", "-C", "--unset", "--chdir"}),
     "exec": frozenset({"-a"}),
 }
-SHELLS = frozenset({"sh", "bash", "zsh", "dash", "pwsh", "powershell", "cmd"})
+POSIX_SHELLS = frozenset({"sh", "bash", "zsh", "dash"})
+SHELLS = POSIX_SHELLS | frozenset({"pwsh", "powershell", "cmd"})
 SHELL_FLAG_RE = re.compile(
-    r"^(--?command=?|-[a-z]*c|(?:\/[a-z]+)*\/[ck])(?=$|[\"' \t])(.*)$",
+    r"^(--?command=?|(?:\/[a-z]+)*\/[ck])(?=$|[\"' \t])(.*)$",
     re.IGNORECASE | re.DOTALL,
 )
+POSIX_ATTACHED_FLAG_RE = re.compile(r"^(-[a-z]*c)([\"'].*)$", re.DOTALL)
+POSIX_RUN_FLAG_RE = re.compile(r"^-[a-z]*c[a-z]*$")
 
 INLINE_RUNNERS = re.compile(r"^(python[\d.]*|py|node|deno|bun)(\.exe)?$", re.IGNORECASE)
 INLINE_FLAGS = frozenset({"-c", "-e", "-p", "--eval", "--print"})
@@ -564,12 +567,19 @@ class _CommandScanner:
         return False
 
     def _handle_operator(self, ch: str) -> bool:
+        rest = self.text[self.i :]
+        if m := re.match(r"^(?:\d*>&(?:\d+|-)|&>\d*)", rest):
+            self._flush_word()
+            if "&" in m.group(0) and m.group(0).startswith("&>"):
+                self.pending_redir = ">"
+            self.i += len(m.group(0))
+            return True
         two = self.text[self.i : self.i + 2]
         if two in ("&&", "||"):
             self._flush_cmd()
             self.i += 2
             return True
-        if two in (">>", "2>", "&>"):
+        if two in (">>", ">|", "2>", "1>"):
             self._flush_word()
             self.pending_redir = ">"
             self.i += 2
@@ -614,6 +624,11 @@ def tokenize_commands(text: str) -> tuple[list[SimpleCommand], list[str]]:
         fb_extra: list[str] = []
         cmds.extend(_CommandScanner(cleaned, fb_extra, escape_dq=False).scan())
         extra.extend(fb_extra)
+    if "`" in cleaned:
+        ps_text = re.sub(r"`\r?\n", " ", cleaned).replace('`"', '\\"').replace("`", "")
+        ps_extra: list[str] = []
+        cmds.extend(_CommandScanner(ps_text, ps_extra, escape_dq=True).scan())
+        extra.extend(ps_extra)
     return cmds, extra
 
 
@@ -788,13 +803,14 @@ def _peel_launchers(
                 risky = "hook-skipping env var"
             i += 1
             continue
-        if w.lower() in LAUNCHERS:
-            active = w.lower()
+        base = _cmd_base(w)
+        if base in LAUNCHERS:
+            active = base
             i += 1
             continue
         if active == "env" and w in ("-S", "--split-string"):
             if i + 1 < n:
-                extra.append(_strip_quotes(raw_argv[i + 1]))
+                extra.append(argv[i + 1])
             i += 2
             continue
         if active == "env" and (
@@ -810,30 +826,40 @@ def _peel_launchers(
     return argv[i:], raw_argv[i:], extra, risky
 
 
+def _match_shell_flag(base: str, arg: str, raw: str) -> str | None:
+    """Return attached command tail if arg/raw is a shell -c/Command flag, else None."""
+    if m := SHELL_FLAG_RE.match(raw):
+        return _strip_quotes(m.group(2)).replace('\\"', '"') if m.group(2) else ""
+    if base in POSIX_SHELLS:
+        if POSIX_RUN_FLAG_RE.match(arg):
+            return ""
+        if m := POSIX_ATTACHED_FLAG_RE.match(raw):
+            return _strip_quotes(m.group(2)).replace('\\"', '"')
+    return None
+
+
 def _unwrap_shell(
     base: str, rest: tuple[str, ...], raw_rest: tuple[str, ...]
-) -> list[str]:
-    """Extract inner command strings from shell wrappers or Start-Process."""
+) -> tuple[list[str], bool]:
+    """Extract inner command strings and whether a shell run flag was seen."""
     if base in ("start-process", "saps"):
         for j, w in enumerate(rest):
             if _cmd_base(w) == "git":
                 tail = [a for x in rest[j + 1 :] for a in x.split(",")]
-                return [" ".join(["git", *tail])]
-        return []
+                return [" ".join(["git", *tail])], False
+        return [], False
     if base not in SHELLS:
-        return []
+        return [], False
     chunks, saw_flag = [], False
-    for raw in raw_rest:
-        m = SHELL_FLAG_RE.match(raw)
-        if m:
+    for arg, raw in zip(rest, raw_rest, strict=True):
+        if (tail := _match_shell_flag(base, arg, raw)) is not None:
             saw_flag = True
-            tail = _strip_quotes(m.group(2)) if m.group(2) else ""
             if tail:
                 chunks.append(tail)
             continue
-        if saw_flag and not raw.startswith(("-", "/")):
-            chunks.append(_strip_quotes(raw))
-    return [" ".join(chunks)] if saw_flag and chunks else []
+        if saw_flag and not arg.startswith(("-", "/")):
+            chunks.append(arg)
+    return ([" ".join(chunks)] if saw_flag and chunks else []), saw_flag
 
 
 def _check_inline_runner(rest: tuple[str, ...]) -> str | None:
@@ -864,11 +890,12 @@ def _eval_simple_cmd(cmd: SimpleCommand, depth: int) -> str | None:
     if not argv:
         return None
     base, rest, raw_rest = _cmd_base(argv[0]), argv[1:], raw_argv[1:]
-    for inner in _unwrap_shell(base, rest, raw_rest):
+    inners, saw_shell_flag = _unwrap_shell(base, rest, raw_rest)
+    for inner in inners:
         if hit := _eval_dangerous_text(inner, depth + 1):
             return hit
-    if base in SHELLS and any(SHELL_FLAG_RE.match(w) for w in raw_rest):
-        return None
+    if saw_shell_flag:
+        return env_hit
     if base == "push" and any(
         a in ("--force", "-f") or a.startswith("--force-with-lease") for a in rest
     ):
@@ -958,6 +985,18 @@ def _is_safe_exclusion(val: str, allow_bare_bang: bool = False) -> bool:
     return False
 
 
+def _classify_commit_short(a: str) -> str:
+    """Return 'msg_next', 'msg_attached', 'val_next', 'val_attached', or 'flag'."""
+    for j, ch in enumerate(a[1:], 1):
+        if ch in COMMIT_MSG_SHORT:
+            return "msg_next" if j == len(a) - 1 else "msg_attached"
+        if ch in COMMIT_ATTACHED_SHORT:
+            return "val_attached"
+        if ch in COMMIT_VALUE_SHORT:
+            return "val_next" if j == len(a) - 1 else "val_attached"
+    return "flag"
+
+
 def _strip_commit_messages(args: tuple[str, ...]) -> tuple[str, ...]:
     """Drop -m/--message values from git commit args so prose mentions pass."""
     kept: list[str] = []
@@ -967,20 +1006,25 @@ def _strip_commit_messages(args: tuple[str, ...]) -> tuple[str, ...]:
         if a == "--":
             kept.extend(args[i:])
             break
-        if a in COMMIT_MSG_LONG or a == "-m" or (
-            a.startswith("-") and not a.startswith("--") and a[-1] in COMMIT_MSG_SHORT
-        ):
+        if a in COMMIT_MSG_LONG:
             i += 2
             continue
-        if a.startswith("--message=") or (a.startswith("-m") and len(a) > 2):
+        if a.startswith("--message="):
             i += 1
             continue
-        if a in COMMIT_VALUE_LONG or (
-            a.startswith("-") and not a.startswith("--") and a[-1] in COMMIT_VALUE_SHORT
-        ):
+        if a in COMMIT_VALUE_LONG:
             kept.extend(args[i : i + 2])
             i += 2
             continue
+        if a.startswith("-") and not a.startswith("--") and len(a) > 1:
+            kind = _classify_commit_short(a)
+            if kind in ("msg_next", "msg_attached"):
+                i += 2 if kind == "msg_next" else 1
+                continue
+            if kind == "val_next":
+                kept.extend(args[i : i + 2])
+                i += 2
+                continue
         kept.append(a)
         i += 1
     return tuple(kept)
@@ -1057,26 +1101,33 @@ def _match_file_flag(
     args: tuple[str, ...], i: int, spec: ToolSpec, files: list[str]
 ) -> tuple[int, bool] | None:
     a, al, n = args[i], args[i].lower(), len(args)
-    if al in spec.file_flags or (
-        spec.short_file and re.match(rf"^-[a-zA-Z]*{spec.short_file}$", a)
-    ):
+    is_short = bool(
+        spec.short_file
+        and not a.startswith("--")
+        and re.match(rf"^-[a-zA-Z]*{spec.short_file}$", a)
+    )
+    if al in spec.file_flags or is_short:
         if i + 1 < n:
             if al in spec.comma_file_flags:
                 i = _consume_comma_list(args, i + 2, args[i + 1], files)
             else:
                 i += 1
                 files.append(args[i])
-        return i + 1, spec.short_file == "f" and al in ("-f", "--file")
+        return i + 1, spec.short_file == "f" and (al in ("-f", "--file") or is_short)
     if any(al.startswith(f + s) for f in spec.file_flags for s in ("=", ":")):
         flag, val = re.split(r"[:=]", a, maxsplit=1)
         if flag.lower() in spec.comma_file_flags:
             i = _consume_comma_list(args, i + 1, val, files)
         else:
             files.append(val)
-        return i + 1, False
-    if spec.short_file and a.startswith("-" + spec.short_file) and len(a) > 2:
-        files.append(a[2:])
-        return i + 1, False
+        return i + 1, spec.short_file == "f" and flag.lower() == "--file"
+    if (
+        spec.short_file
+        and not a.startswith("--")
+        and (m := re.match(rf"^-[a-zA-Z]*{spec.short_file}(.+)$", a))
+    ):
+        files.append(m.group(1))
+        return i + 1, spec.short_file == "f"
     return None
 
 
@@ -1084,7 +1135,12 @@ def _match_glob_flag(
     args: tuple[str, ...], i: int, spec: ToolSpec, files: list[str]
 ) -> int | None:
     a, al, n = args[i], args[i].lower(), len(args)
-    if al in spec.glob_flags:
+    is_short = bool(
+        spec.short_glob
+        and not a.startswith("--")
+        and re.match(rf"^-[a-zA-Z]*{spec.short_glob}$", a)
+    )
+    if al in spec.glob_flags or is_short:
         val = args[i + 1] if i + 1 < n else ""
         if not _is_glob_val_safe(al, val) and _token_hits_secret(val):
             files.append(val)
@@ -1094,9 +1150,13 @@ def _match_glob_flag(
         if not _is_glob_val_safe(flag, val):
             files.append(val)
         return i + 1
-    if spec.short_glob and a.startswith("-" + spec.short_glob) and len(a) > 2:
-        if not _is_safe_exclusion(a[2:], allow_bare_bang=True):
-            files.append(a[2:])
+    if (
+        spec.short_glob
+        and not a.startswith("--")
+        and (m := re.match(rf"^-[a-zA-Z]*{spec.short_glob}(.+)$", a))
+    ):
+        if not _is_safe_exclusion(m.group(1), allow_bare_bang=True):
+            files.append(m.group(1))
         return i + 1
     return None
 
