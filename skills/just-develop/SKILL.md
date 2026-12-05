@@ -42,7 +42,7 @@ Before executing a multi-phase or risky plan, launch one fresh-context subagent 
 
 Work through ready tasks using `just-code-design` and `just-test-driven-development`:
 - Run one fresh execution worker per task (use a strong/reasoning model for design/review, a fast model for read-only checks, and an execution model for coding; set `model:` on every dispatch). Run serially on shared build/test resources; parallelize in worktrees only with isolated builds/tests.
-- Pass each worker only its task block (never full chat history), check off completed tasks in `plan.md`, and commit each verified task locally on the active branch.
+- Pass each worker only its task block (never full chat history), commit each verified task locally on the active branch, and check off completed tasks in `plan.md` (and `tasks/<NN>-<slug>.md` if split) with `commit: <short-sha>` so any step can be inspected or reverted later.
 - `Review: quick` runs build, tests, and diff self-check; `Review: standard` runs `just-review` (strong/reasoning model, max 2 blocker fix rounds). Workers and reviewers end with `Open questions and assumptions`. Run a read-only strong/reasoning audit before stateful/data ops or risky multi-step Direct commits.
 - Check modified UI against `just-ux-and-ui`.
 - Never claim completion without running the full suite in this turn and reading exit code `0`.
