@@ -17,7 +17,7 @@
     "handoff"
   ],
   "skills": "./skills/",
-  "hooks": {},
+  "hooks": "./hooks/hooks-codex.json",
   "interface": {
     "displayName": "just-develop",
     "shortDescription": "Structured ask-design-build-verify-ship workflow for coding agents",
