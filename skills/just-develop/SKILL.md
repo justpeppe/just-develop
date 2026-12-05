@@ -36,14 +36,14 @@ For medium work (2–4 steps, single session), keep everything inside `.just/<sl
 
 ## 3. Plan review (for complex or risky plans)
 
-Before executing a multi-phase or risky plan, launch one fresh-context `Brain` subagent to read `.just/<slug>/plan.md` (and `tasks/` if present) against the codebase read-only. Have it report up to 5 verified findings: vague goals, contradictions with real code, shared-state races, weak checks, or ungrounded custom designs. Resolve confirmed findings with the user, then get one approval on `.just/<slug>/plan.md` before coding.
+Before executing a multi-phase or risky plan, launch one fresh-context subagent on a strong/reasoning model to read `.just/<slug>/plan.md` (and `tasks/` if present) against the codebase read-only. Have it report up to 5 verified findings: vague goals, contradictions with real code, shared-state races, weak checks, or ungrounded custom designs. Resolve confirmed findings with the user, then get one approval on `.just/<slug>/plan.md` before coding.
 
 ## 4. Execute and verify
 
 Work through ready tasks using `just-code-design` and `just-test-driven-development`:
-- Run one fresh `Hands` worker per task (`Brain` for design/review, `Scout` for fast read-only checks; set `model:` on every dispatch). Run serially on shared build/test resources; parallelize in worktrees only with isolated builds/tests.
+- Run one fresh execution worker per task (use a strong/reasoning model for design/review, a fast model for read-only checks, and an execution model for coding; set `model:` on every dispatch). Run serially on shared build/test resources; parallelize in worktrees only with isolated builds/tests.
 - Pass each worker only its task block (never full chat history), check off completed tasks in `plan.md`, and commit each verified task locally on the active branch.
-- `Review: quick` runs build, tests, and diff self-check; `Review: standard` runs `just-review` (`Brain`, max 2 blocker fix rounds). Workers and reviewers end with `Open questions and assumptions`. Run a read-only `Brain` audit before stateful/data ops or risky multi-step Direct commits.
+- `Review: quick` runs build, tests, and diff self-check; `Review: standard` runs `just-review` (strong/reasoning model, max 2 blocker fix rounds). Workers and reviewers end with `Open questions and assumptions`. Run a read-only strong/reasoning audit before stateful/data ops or risky multi-step Direct commits.
 - Check modified UI against `just-ux-and-ui`.
 - Never claim completion without running the full suite in this turn and reading exit code `0`.
 

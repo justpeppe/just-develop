@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Pick the artifact type before writing:
 - Skill (`skills/<name>/SKILL.md`): `description <= 250 B`; add `disable-model-invocation: true` for manual commands.
-- Rule (`rules/AGENTS.md` or `AGENTS.md`): must pass rule-intake (not enforceable by a linter/hook/test) and stay within `tests/run.py` budgets.
+- Rule (`rules/AGENTS.md` or `AGENTS.md`): keep only rules not enforceable by a linter, hook, or test, and stay within `tests/` line budgets.
 - Hook (`hooks/guardrail.py` or `hooks/git/`): add paired allow/deny cases in `tests/`.
 - Script (`scripts/`): cross-platform Python (`utf8`, no machine paths or secrets).
 

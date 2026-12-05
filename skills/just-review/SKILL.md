@@ -9,7 +9,7 @@ Pick the mode from the user's request (ask once if unclear): diff review, whole-
 
 ## Diff review
 
-Run fresh-context `Brain` reviewers without telling them what to ignore:
+Run fresh-context reviewers on a strong/reasoning model without telling them what to ignore:
 1. Standards and connected code: read modified files and their callers (`BASE..HEAD`), checking real load behavior, trust boundaries, missing tests on risky logic, bloat (`just-code-design`), redundant or workaround-hiding comments, and classic smells (duplication, long functions, feature envy).
 2. Spec check: compare the diff against `.just/<slug>/plan.md` (and `.just/<slug>/tasks/` if present) or the user's request for missing items, scope creep, and weakened checks.
 
