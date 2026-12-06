@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="jd-blue" x1="12" y1="12" x2="116" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B57D0"/>
+      <stop offset="55%" stop-color="#1A73E8"/>
+      <stop offset="100%" stop-color="#4DA8E8"/>
+    </linearGradient>
+  </defs>
+  <rect x="12" y="12" width="104" height="104" rx="26" fill="url(#jd-blue)"/>
+  <path d="M56 36H82V72A18 18 0 0 1 46 72" stroke="#FFFFFF" stroke-width="16" stroke-linecap="butt" stroke-linejoin="miter"/>
+</svg>

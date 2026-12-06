@@ -33,6 +33,8 @@
       "Help me clarify and plan a change safely.",
       "Review my branch changes before I finish."
     ],
-    "websiteURL": "https://github.com/justpeppe/just-develop"
+    "websiteURL": "https://github.com/justpeppe/just-develop",
+    "composerIcon": "./assets/logo.svg",
+    "logo": "./assets/icon.png"
   }
 }

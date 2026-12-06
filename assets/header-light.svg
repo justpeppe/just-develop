@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 280" fill="none">
+  <defs>
+    <linearGradient id="bg-light" x1="0" y1="0" x2="1200" y2="280" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#F7FAFF"/>
+      <stop offset="100%" stop-color="#EFF5FF"/>
+    </linearGradient>
+    <radialGradient id="aura-left-l" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(120 140) scale(230 190)">
+      <stop offset="0%" stop-color="#1A73E8" stop-opacity="0.18"/>
+      <stop offset="55%" stop-color="#4DA8E8" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="aura-right-l" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1030 95) scale(260 180)">
+      <stop offset="0%" stop-color="#4DA8E8" stop-opacity="0.16"/>
+      <stop offset="65%" stop-color="#1A73E8" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="jd-blue-l" x1="12" y1="12" x2="116" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B57D0"/>
+      <stop offset="55%" stop-color="#1A73E8"/>
+      <stop offset="100%" stop-color="#4DA8E8"/>
+    </linearGradient>
+    <linearGradient id="edge-shimmer-l" x1="180" y1="0" x2="1020" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1A73E8" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#1A73E8" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#1A73E8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="trace-grad-l" x1="860" y1="132" x2="1120" y2="132" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#93C5FD"/>
+      <stop offset="100%" stop-color="#0B57D0"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="1198" height="278" rx="22" fill="url(#bg-light)" stroke="#DCE6F7" stroke-width="1.5"/>
+  <rect x="1" y="1" width="1198" height="278" rx="22" fill="url(#aura-left-l)"/>
+  <rect x="1" y="1" width="1198" height="278" rx="22" fill="url(#aura-right-l)"/>
+  <line x1="180" y1="1.5" x2="1020" y2="1.5" stroke="url(#edge-shimmer-l)" stroke-width="1.5"/>
+
+  <g transform="translate(46, 68) scale(1.125)">
+    <rect x="12" y="12" width="104" height="104" rx="26" fill="url(#jd-blue-l)"/>
+    <path d="M56 36H82V72A18 18 0 0 1 46 72" stroke="#FFFFFF" stroke-width="16" stroke-linecap="butt" stroke-linejoin="miter"/>
+  </g>
+
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="214" y="116" fill="#0F172A" font-size="48" font-weight="700" letter-spacing="-1.4">just-develop</text>
+    <text x="216" y="152" fill="#475569" font-size="18.5" font-weight="400">Ask, plan, build, test, review, and finish across agents.</text>
+
+    <g font-size="13" font-weight="500" text-anchor="middle">
+      <rect x="214" y="178" width="116" height="32" rx="16" fill="#EBF3FE" stroke="#C5DCFC"/>
+      <text x="272" y="198.5" fill="#1E40AF">Claude Code</text>
+
+      <rect x="340" y="178" width="84" height="32" rx="16" fill="#EBF3FE" stroke="#C5DCFC"/>
+      <text x="382" y="198.5" fill="#1E40AF">Codex</text>
+
+      <rect x="434" y="178" width="108" height="32" rx="16" fill="#EBF3FE" stroke="#C5DCFC"/>
+      <text x="488" y="198.5" fill="#1E40AF">Antigravity</text>
+
+      <rect x="552" y="178" width="162" height="32" rx="16" fill="#EBF3FE" stroke="#C5DCFC"/>
+      <text x="633" y="198.5" fill="#1E40AF">Gemini &amp; npx skills</text>
+    </g>
+
+    <g>
+      <rect x="822" y="72" width="328" height="136" rx="18" fill="#FFFFFF" fill-opacity="0.88" stroke="#DBEAFE"/>
+      <line x1="868" y1="130" x2="1102" y2="130" stroke="url(#trace-grad-l)" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="868" cy="130" r="6" fill="#93C5FD"/>
+      <circle cx="946" cy="130" r="6" fill="#4DA8E8"/>
+      <circle cx="1024" cy="130" r="6" fill="#1A73E8"/>
+      <circle cx="1102" cy="130" r="16" fill="#1A73E8" fill-opacity="0.14"/>
+      <circle cx="1102" cy="130" r="7.5" fill="#0B57D0"/>
+      <g fill="#475569" font-size="12" font-weight="500" text-anchor="middle">
+        <text x="868" y="164">ask</text>
+        <text x="946" y="164">plan</text>
+        <text x="1024" y="164">build</text>
+        <text x="1102" y="164" fill="#0B57D0">verify</text>
+      </g>
+      <text x="844" y="102" fill="#1A73E8" font-size="11" font-weight="600" letter-spacing="1.2">WORKFLOW CADENCE</text>
+    </g>
+  </g>
+</svg>

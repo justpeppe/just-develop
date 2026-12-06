@@ -2,6 +2,7 @@
   "name": "just-develop",
   "displayName": "just-develop",
   "version": "1.0.0",
+  "logo": "assets/logo.svg",
   "description": "Cross-agent engineering workflow: ask, research, plan, build, test, debug, review, and finish locally.",
   "category": "Developer Tools",
   "keywords": [
