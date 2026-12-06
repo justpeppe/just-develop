@@ -1,0 +1,143 @@
+"""C3 roster-parity, unknown just-* reference, and cross-skill invariant tests."""
+
+from __future__ import annotations
+
+import re
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+TESTS_DIR = Path(__file__).resolve().parent
+REPO_ROOT = TESTS_DIR.parent
+if str(TESTS_DIR) not in sys.path:
+    sys.path.insert(0, str(TESTS_DIR))
+
+import package_tools  # noqa: E402
+import repo_checks  # noqa: E402
+
+AUTO_SKILLS = (
+    "just-ask",
+    "just-research",
+    "just-aim-higher",
+    "just-develop",
+    "just-code-design",
+    "just-tdd",
+    "just-debug",
+    "just-code-review",
+    "just-ux-and-ui",
+)
+MANUAL_SKILLS = ("just-rewind", "just-setup", "just-handoff")
+ALL_SKILLS = AUTO_SKILLS + MANUAL_SKILLS
+ALLOWED_JUST_NAMES = frozenset(ALL_SKILLS + ("just-develop",))
+SKIP_JUST_SCAN = frozenset({"tests/test_package_validator.py", "tests/test_roster_parity.py"})
+FRESH_CONTEXT_SKILLS = (
+    "just-ask",
+    "just-research",
+    "just-develop",
+    "just-tdd",
+    "just-code-review",
+)
+FRESH_CONTEXT_LINE = (
+    "Start every subagent with a fresh context window; "
+    "pass only an isolated task block and exact file paths."
+)
+JUST_TOKEN_PATTERN = re.compile(r"\bjust-[a-z0-9-]+\b")
+ROSTER_ROW_PATTERN = re.compile(r"^\| `/?(just-[a-z-]+)` \|", re.MULTILINE)
+
+
+def _just_scan_scope(root: Path) -> list[tuple[str, Path]]:
+    """Return tracked/untracked Markdown, Python, NOTICE, and LICENSE files outside skips."""
+    resolved_root = root.resolve()
+    scoped: list[tuple[str, Path]] = []
+    for path in repo_checks.repo_files(root):
+        try:
+            relative = path.resolve().relative_to(resolved_root).as_posix()
+        except (OSError, ValueError):
+            continue
+        if relative in SKIP_JUST_SCAN:
+            continue
+        if path.suffix.lower() in (".md", ".py") or path.name in ("NOTICE", "LICENSE"):
+            scoped.append((relative, path))
+    return sorted(scoped)
+
+
+def scan_unknown_just_refs(root: Path) -> list[str]:
+    """Flag any just-* token outside the official 12-skill + plugin allowlist."""
+    errors: list[str] = []
+    for relative, path in _just_scan_scope(root):
+        text = path.read_text(encoding="utf-8", errors="replace")
+        for match in JUST_TOKEN_PATTERN.finditer(text):
+            token = match.group(0)
+            if token not in ALLOWED_JUST_NAMES:
+                errors.append(f"{relative}: unknown reference {token!r}")
+    return errors
+
+
+class RosterParityTests(unittest.TestCase):
+    """Verify Wave 2 skill roster, parity across docs, and cross-skill invariants."""
+
+    def test_exact_twelve_skills_and_invocation_modes(self) -> None:
+        skills_dir = REPO_ROOT / "skills"
+        found = {p.name for p in skills_dir.iterdir() if p.is_dir() and not p.name.startswith(".")}
+        self.assertEqual(found, set(ALL_SKILLS))
+        self.assertEqual([p.name for p in skills_dir.iterdir() if p.is_file()], [])
+        for name in ALL_SKILLS:
+            meta = package_tools.parse_frontmatter(
+                (skills_dir / name / "SKILL.md").read_text(encoding="utf-8")
+            )
+            if name in MANUAL_SKILLS:
+                self.assertIs(meta.get("disable-model-invocation"), True, name)
+            else:
+                self.assertNotIn("disable-model-invocation", meta, name)
+
+    def test_roster_parity_across_docs_and_adapters(self) -> None:
+        readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+        router = (REPO_ROOT / "rules" / "AGENTS.md").read_text(encoding="utf-8")
+        portability = (REPO_ROOT / "docs" / "portability.md").read_text(encoding="utf-8")
+        readme_rows = ROSTER_ROW_PATTERN.findall(readme)
+        portability_rows = ROSTER_ROW_PATTERN.findall(portability)
+        self.assertEqual(len(readme_rows), len(ALL_SKILLS))
+        self.assertEqual(set(readme_rows), set(ALL_SKILLS))
+        self.assertEqual(len(portability_rows), len(ALL_SKILLS))
+        self.assertEqual(set(portability_rows), set(ALL_SKILLS))
+        for name in ALL_SKILLS:
+            self.assertIn(name, router, f"{name} missing from rules/AGENTS.md")
+            self.assertTrue(
+                (REPO_ROOT / "skills" / name / "agents" / "openai.yaml").is_file(), name
+            )
+
+    def test_unknown_just_references_scanner(self) -> None:
+        self.assertEqual(scan_unknown_just_refs(REPO_ROOT), [])
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            for bad in ("just-ship", "just-retro"):
+                (root / "README.md").write_text(f"Try /{bad} now.\n", encoding="utf-8")
+                (root / "helper.py").write_text(f"SKILL = '{bad}'\n", encoding="utf-8")
+                errors = scan_unknown_just_refs(root)
+                self.assertTrue(any("README.md" in e and bad in e for e in errors), bad)
+                self.assertTrue(any("helper.py" in e and bad in e for e in errors), bad)
+
+    def test_fresh_context_invariant_verbatim(self) -> None:
+        for name in FRESH_CONTEXT_SKILLS:
+            text = (REPO_ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+            self.assertIn(FRESH_CONTEXT_LINE, text, name)
+
+    def test_single_owner_references(self) -> None:
+        owners: dict[str, list[str]] = {}
+        for ref in sorted((REPO_ROOT / "skills").glob("*/references/*.md")):
+            owners.setdefault(ref.name, []).append(ref.parent.parent.name)
+        duplicates = {name: locs for name, locs in owners.items() if len(locs) > 1}
+        self.assertEqual(duplicates, {})
+
+    def test_full_repository_validation_with_skills_and_manifests(self) -> None:
+        self.assertEqual(
+            package_tools.validate_repository(
+                REPO_ROOT, require_skills=True, require_manifests=True
+            ),
+            [],
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

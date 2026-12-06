@@ -1,29 +1,20 @@
 ---
 name: just-code-design
-description: Use when writing, designing, or refactoring code, modules, interfaces, or file structure.
+description: "Use when shaping module boundaries, public interfaces, or splitting oversized or multi-responsibility files."
 ---
 
 # just-code-design
 
-Write the smallest change that holds up under real use. Read all callers before changing or extracting anything.
+Keep the architecture minimal and explicit. Build only the boundary the problem genuinely requires.
 
-## Pick the simplest rung that works
+## Four Design Principles
+1. **Reuse before writing:** delete unneeded code first; prefer existing repo modules, stdlib, or framework built-ins. Use `Call the Skill tool with "just-aim-higher"` before adding a third-party dependency.
+2. **Keep logic inline until 2+ real callers:** leave simple single-use logic inline; extract a dedicated module behind a narrow boundary only when multiple real call sites share the responsibility.
+3. **Name by domain, change surgically:** touch only what the task needs, avoid vague `utils` or `helpers` filenames, and apply the Deletion Test (if removing or inlining a helper breaks nothing, delete it).
+4. **Safety Floor and 20 KB cap:** enforce timeouts on network and subprocess calls, bounded reads, `with` context managers, atomic temp-write then replace, and keep every file `<= 20,000 B` (split by responsibility before exceeding it).
 
-Stop at the first step that solves the problem cleanly:
-1. Skip it if the behavior does not need to exist.
-2. Reuse an existing function or module in the repo.
-3. Use the language stdlib, OS, or native HTML/CSS (for example `<input type="date">` instead of a custom calendar widget).
-4. Use a dependency already in the project.
-5. Keep it inline in a few clear lines instead of wrapping it.
-6. Write a small deep module with a narrow public interface and shallow nesting.
+## Documenting simplicity tradeoffs
+Mark an intentional simplicity compromise with a standard `TODO:` comment naming the current limit and the condition that triggers replacement (for example: `# TODO: single-process cache; replace with Redis when a second writer appears`). Avoid custom or invented comment tags.
 
-## Naming and boundaries
-
-Write all code, identifiers, filenames, and comments in English following the language's official style guide and standard folder layout (`src/`, `tests/`, `docs/`, `scripts/`):
-- Name files after what they own using ecosystem idioms (`invoice_parser.py` per PEP 8, `tab-group-state.ts` or `TabGroupState.tsx` for TS/React). Never create `utils`, `helpers`, `common`, or `misc` files, and reserve `test_*` / `*.test.*` strictly for real test-runner modules.
-- Run the project's linter and formatter alongside tests so style rules are enforced deterministically.
-- Clean up only unused imports or variables you introduced; if you spot unrelated dead code, report it instead of deleting it.
-
-Simplicity never cuts input validation at trust boundaries, error handling that prevents data loss, security checks, accessibility, or updating every affected caller and test.
-
-When you intentionally defer scale work, leave a one-line comment `shortcut: <current limit>, <when to upgrade>` so `just-review` can track it. Remove redundant, outdated, or workaround-hiding comments (fix the underlying bug instead) and keep only non-obvious "why" notes.
+## Done when
+The design follows all four principles, passes the Safety Floor, and leaves every edited file `<= 20,000 B`.

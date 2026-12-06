@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# SessionStart hook for just-develop plugin (zero external commands, PATH-independent)
+
+set -euo pipefail
+
+case "$0" in
+  */*|*\\*) SCRIPT_DIR="${0%[/\\]*}" ;;
+  *) SCRIPT_DIR="." ;;
+esac
+[ -z "$SCRIPT_DIR" ] && SCRIPT_DIR="/"
+PLUGIN_ROOT="${PLUGIN_ROOT:-${SCRIPT_DIR}/..}"
+
+rules_md="${PLUGIN_ROOT}/rules/AGENTS.md"
+if [ ! -r "$rules_md" ]; then
+  exit 0
+fi
+
+content=""
+IFS= read -r -d '' content < "$rules_md" || true
+while [[ $content == *$'\n' || $content == *$'\r' ]]; do
+  content="${content%[$'\n'$'\r']}"
+done
+
+if [ -z "$content" ]; then
+  exit 0
+fi
+
+escape_for_json() {
+  local s="$1"
+  s="${s//\\/\\\\}"
+  s="${s//\"/\\\"}"
+  s="${s//$'\b'/\\b}"
+  s="${s//$'\f'/\\f}"
+  s="${s//$'\n'/\\n}"
+  s="${s//$'\r'/\\r}"
+  s="${s//$'\t'/\\t}"
+  s="${s//[$'\001'-$'\037']/}"
+  escaped="$s"
+}
+
+emit_json() {
+  trap '' PIPE
+  # shellcheck disable=SC2059 # callers pass a literal format string
+  printf "$@" 2>/dev/null || true
+}
+
+escape_for_json "$content"
+emit_json '{\n  "hookSpecificOutput": {\n    "hookEventName": "SessionStart",\n    "additionalContext": "%s"\n  }\n}\n' "$escaped"
+
+exit 0

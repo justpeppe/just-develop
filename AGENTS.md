@@ -1,24 +1,31 @@
-# just-develop
+# just-develop contributor rules
 
-Public, client-agnostic setup for Antigravity, Claude Code/Desktop, and Codex. Store machine-specific paths, credentials, and stack conventions in local client or target-repository configs.
+`just-develop` is a public, cross-client plugin for Claude Code, Codex, Antigravity, Gemini CLI, and
+`npx skills`. This file governs development of the repository itself; it is never shipped as plugin
+rules.
 
-## High-risk areas
+## Never commit
+- Machine paths, personal profiles, credentials, tokens, or anything under `.just/`.
+- Generated caches such as `__pycache__/`, `.ruff_cache/`, or editor metadata.
 
-- `hooks/guardrail.py`: best-effort filter (not a security boundary) for destructive git commands, hook-skipping config and env overrides, project secret reads, and large transcript reads.
-- `hooks/git/` (`pre-commit`, `commit-msg`): enforce commit format and pre-commit tests.
+## Branches and commits
+- Branch names: `<type>/<slug>` where `type` is one of `feat`, `fix`, `refactor`, `docs`, `test`,
+  `chore`; `slug` is lowercase words joined by `-`.
+- Commit format: `<type>(<scope>): <description>` with `scope` from `flow`, `hooks`, `scripts`,
+  `skills`, `docs`, `tests`, or `merge: <description>`.
+- Subject: one line, at most 15 words, compact and specific, zero `Co-Authored-By` trailers.
 
-## Branching, hygiene, and commits
-
-- Name the active branch `<type>/<slug>` (two levels, lowercase; `<type>` is `feat`, `fix`, `refactor`, `docs`, `test`, or `chore`).
-- Commits use `<type>(<scope>): <description>` (scopes: `flow`, `hooks`, `scripts`, `skills`, `docs`, `tests`) or `merge: <description>`.
-- Keep `.just/` strictly for active plans/tasks and local archives (`.just/archive/<YYYY-MM-DD>-<slug>/`); `.just/` is gitignored.
+## Local state
+- Everything under `.just/` (plans, research, archive, rewind, and personal `.just/decisions/`
+  notes) stays strictly local and is never committed. Before writing inside `.just/`, add `.just/`
+  once to `git rev-parse --git-path info/exclude`.
 
 ## Verification
+Run all of these after every edit; each must exit `0`:
+- `python3 -X utf8 -I tests/run.py`
+- `python3 -X utf8 -I scripts/sync_version.py --check`
+- `ruff check . && ruff format --check .`
 
-Run after every edit (`exit 0`):
-
-- `python -X utf8 -I tests/run.py`
-
-## Architectural decisions
-
-Before changing architecture or flow rules, read `DECISIONS.md`; record accepted or rejected architectural choices there with pros, cons, source, and date.
+## Decisions
+Keep personal architectural decision notes locally under `.just/decisions/` with date, status,
+pros/cons, and source; never commit `.just/`.

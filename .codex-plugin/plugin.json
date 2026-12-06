@@ -1,9 +1,10 @@
 {
   "name": "just-develop",
-  "version": "0.1.0",
-  "description": "Cross-agent engineering workflow: ask, plan, build, test, review, and ship or hand off cleanly.",
+  "version": "1.0.0",
+  "description": "Cross-agent engineering workflow: ask, research, plan, build, test, debug, review, and finish locally.",
   "author": {
-    "name": "just-develop contributors"
+    "name": "justpeppe",
+    "url": "https://github.com/justpeppe"
   },
   "homepage": "https://github.com/justpeppe/just-develop",
   "repository": "https://github.com/justpeppe/just-develop",
@@ -17,11 +18,11 @@
     "handoff"
   ],
   "skills": "./skills/",
-  "hooks": "./hooks/hooks-codex.json",
+  "hooks": {},
   "interface": {
     "displayName": "just-develop",
-    "shortDescription": "Ask-plan-build-verify workflow",
-    "developerName": "just-develop contributors",
+    "shortDescription": "Ask, plan, build, test, debug, and review cleanly",
+    "developerName": "justpeppe",
     "category": "Developer Tools",
     "capabilities": [
       "Interactive",
@@ -29,9 +30,11 @@
       "Write"
     ],
     "defaultPrompt": [
-      "/just-ask",
-      "Help me plan and build a change safely."
+      "Help me clarify and plan a change safely.",
+      "Review my branch changes before I finish."
     ],
-    "websiteURL": "https://github.com/justpeppe/just-develop"
+    "websiteURL": "https://github.com/justpeppe/just-develop",
+    "composerIcon": "./assets/logo.svg",
+    "logo": "./assets/icon.png"
   }
 }

@@ -1,21 +1,20 @@
 ---
 name: just-aim-higher
-description: Survey codebase, target docs, and industry prior art before locking any design or options. Trigger on just-aim-higher, new algorithms/UX/storage, or technical uncertainty in /just-develop.
+description: "Use when comparing 2-3 options by analysis for an architecture, algorithm, storage, or library decision."
 ---
 
 # just-aim-higher
 
-If the user writes `skip`, go straight to the smallest working solution.
+Compare options by reading and analysis, then stop for the user's decision. Comparing by building throwaway code belongs to `just-develop` Track 1.
 
-## Gather evidence first
+## Steps
+1. Survey codebase patterns plus mature packages and standards. If external facts are missing, `Call the Skill tool with "just-research"` first.
+2. Build a concise **Prior-Art Matrix**: existing repo patterns, official standards, mature packages.
+3. Present 2-3 concrete options, `(Recommended)` first, each with pros, cons, and outside criteria (maintenance, license, size, fit).
+4. **STOP and wait for explicit user approval.** Never auto-skip; proceed without approval only if the user writes `skip`.
 
-Before proposing options, check three places:
-1. Codebase: current files, symbols, callers, and any ADRs or glossaries.
-2. Standards and packages: survey RFCs, primary docs, and live registries (`PyPI`, `npm`, `GitHub`, `HF`) for the industry standard, preferring mature libraries over custom code unless a verified blocker exists.
-3. Project docs: requirements, latency targets, and constraints.
+## Record the decision
+When the user approves a decision worth keeping, write it locally at `.just/decisions/<NNNN>-<slug>.md` with date, status, pros/cons, and source. Before the first write, ensure `.just/` appears once in the file printed by `git rev-parse --git-path info/exclude`. Never commit `.just/` and never edit `.gitignore`.
 
-Write a short `Prior-Art Matrix` citing primary sources (official docs, RFCs/PEPs, or repo `file:symbol` precedents) for each non-trivial decision area, why it fits, and what standard naming/conventions apply.
-
-## Propose options and wait
-
-Present 3 options (2 if no third is viable), with the standard-backed `(Recommended)` option first, cited primary sources, pros, cons, and an executable outside judge for each. Stop and wait for the user to pick one before writing code or a spec.
+## Done when
+The user confirms an option (or writes `skip`). If building follows, `Call the Skill tool with "just-develop"`.

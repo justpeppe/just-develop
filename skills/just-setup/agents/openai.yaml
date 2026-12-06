@@ -1,0 +1,5 @@
+interface:
+  display_name: "Just Setup"
+  short_description: "Inspect repo automations read-only and apply opt-in local hygiene"
+policy:
+  allow_implicit_invocation: false

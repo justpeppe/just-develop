@@ -1,52 +1,33 @@
 ---
 name: just-develop
-description: Use when planning, implementing, or orchestrating a code change, feature, refactor, or multi-step task (/just-develop or /plan).
+description: "Use when planning or building a feature, refactor, multi-step change, or throwaway spike (including UI spikes)."
 ---
 
 # just-develop
 
-Invoke sibling `just-*` skills by name as needed.
+Lean orchestrator. Inspect the codebase first, then pick one track.
 
-## 1. Check what exists, then pick the track
+## Step 1: Triage
+- **Track 1, Spike:** throwaway exploration (code or UI) in `.just/playground/<slug>/` or a `spike/<slug>` branch. Skips `just-tdd` and `just-ux-and-ui`. End with a keep-vs-discard summary.
+- **Track 2, Direct:** clear change of at most 2 slices, reversible, with in-repo precedent. Propose a 5-line chat plan, get approval, implement with `Call the Skill tool with "just-code-design"` (plus `just-tdd` for behavioral logic), then follow `references/finish-branch.md`.
+- **Track 3, Guided Plan:** 3+ slices, a novel approach, or a cross-module refactor. If design choices remain, `Call the Skill tool with "just-aim-higher"`. Define E2E verifiability and boundaries, then write `.just/<slug>/plan.md`. Add `.just/<slug>/tasks/<NN>-<slug>.md` only for 5+ tasks; max 8 tasks per plan, chain larger work. Each task declares `[ ]`, `Depends on`, `Review: quick | standard` (`standard` is mandatory for data/migrations, security or shared state, external I/O, test changes), `Reversible: yes | no`, and `Verify: <real command>`.
+- **Track 4, Critical / One-Way (`Reversible: no`):** read `references/one-way-migration.md` and plan Expand->Migrate->Contract slices before coding.
 
-For any feature or non-trivial change (skip this for obvious, small local fixes), pause before planning or coding to check:
-1. Does it already exist in the repo, and is it well-built or should it be replaced instead of layered on?
-2. What official standards, mature libraries, or repo rules apply?
-3. What open questions need the user's answer first?
+Before the first write inside `.just/`, ensure `.just/` appears once in the file printed by `git rev-parse --git-path info/exclude`. Never commit `.just/`; never edit `.gitignore`.
 
-Route by three yes/no questions (any yes means Guided Plan; all no means Direct track):
-1. Does the approach lack an in-repo precedent or verified source, or add/change an architecture, algorithm, UX flow, storage engine, or protocol?
-2. Does it need >= 3 vertical slices?
-3. Is any effect irreversible (survives `git revert`: data, migrations, external systems)?
+## Step 2: Cold Plan Review / Goldfish gate (Tracks 3 and 4)
+Draft the plan with zero implementation code, then run the fresh-context review in `references/goldfish-review.md` before asking the user to approve.
 
-- If all three are no (Direct track), propose a 5-line plan, get approval, apply `just-code-design` and `just-test-driven-development` where relevant, run the full project suite, and finish with `just-ship` (commit only if the user or repo conventions call for it, without adding extra confirmation gates).
-- If any is yes (Guided Plan track), confirm with the user and continue to Step 2.
+## Step 3: Execute and close
+Start every subagent with a fresh context window; pass only an isolated task block and exact file paths.
+- Dispatch one isolated slice worker per task: task block, exact file paths, verify command. It returns changed files, `commit: <short-sha>`, exact verify output, and open questions.
+- Run sequentially by default. Parallelize only per `references/worktree-parallel.md`.
+- Per slice, call `just-code-design`, `just-tdd` (non-Spike logic), and `just-ux-and-ui` (production UI), each by its own `Call the Skill tool with "<name>"`.
+- Commit each verified task locally and record `commit: <short-sha>` in `plan.md`. After `/compact` or reset, re-read `plan.md` and `git log --oneline -n 10`; if the plan changed externally, ask the user to re-confirm.
+- For `Review: standard` tasks, `Call the Skill tool with "just-code-review"`.
+- Finish with `references/finish-branch.md`.
 
-## 2. Clarify, check prior art, and draft `.just/<slug>/plan.md`
+Terms: `references/glossary.md`.
 
-When question 1 is yes or technical uncertainty remains, run `just-aim-higher` first (skip only if the user writes `skip`).
-
-Ask focused clarifying questions until requirements and verification boundaries are clear, check any nested `AGENTS.md`/`CLAUDE.md` in touched paths, and answer *"How do we make this autonomously verifiable E2E?"*. For `Reversible: no` (`One-Way Door`) changes, plan **Expand → Migrate → Contract** slices before coding. Then write `.just/<slug>/plan.md` containing:
-- Goal: 2–3 lines on what works when done.
-- Decisions: non-trivial choices with cited primary sources (`Prior art` URLs, PEPs/RFCs, or official style guides; omit if none).
-- Out of scope: what stays untouched.
-- Phases / Tasks (`T1`, `T2`, ...): each with `[ ]`, `Depends on: <T.. | None>`, `Review: quick | standard` (`standard` for data/splits, migrations, external I/O, security/shared state, or test/metric changes), `Reversible: yes | no`, and `Verify: <real command or E2E check>`.
-
-For medium work (2–4 steps, single session), keep everything inside `.just/<slug>/plan.md`. For large or parallel work (5+ steps or parallel workers), split each task into `.just/<slug>/tasks/<NN>-<slug>.md` with the same headers and keep `plan.md` as the index.
-
-## 3. Plan review (for complex or risky plans)
-
-Before executing a multi-phase or risky plan, launch one fresh-context subagent on a strong/reasoning model to read `.just/<slug>/plan.md` (and `tasks/` if present) against the codebase read-only. Have it report up to 5 verified findings: vague goals, contradictions with real code, shared-state races, weak checks, or ungrounded custom designs. Resolve confirmed findings with the user, then get one approval on `.just/<slug>/plan.md` before coding.
-
-## 4. Execute and verify
-
-Work through ready tasks using `just-code-design` and `just-test-driven-development`:
-- Run one fresh execution worker per task (strong/reasoning model for design/review, fast model for read-only checks, execution model for coding; set `model:` on every dispatch). Run serially on shared build/test resources; before parallelizing in `git worktree`s, verify zero file overlap, then integrate verified commits via `git cherry-pick <sha>` and remove the worktree.
-- **Orchestrator ↔ subagent token economy:** pass each worker only its task block and exact file paths (never full chat history or pasted file contents), and require terse structured replies (changed files, `commit: <short-sha>`, exact verify output, `Open questions and assumptions`).
-- Commit each verified task locally on the active branch and check off completed tasks in `plan.md` (and `tasks/<NN>-<slug>.md` if split) with `commit: <short-sha>` so any step can be inspected or reverted later.
-- After `/compact` or session reset, re-read `.just/<slug>/plan.md` and `git log --oneline -n 10` before continuing. Never mark timed-out, failed, or `unverifiable` workers complete or retry blindly.
-- `Review: quick` runs build, tests, and diff self-check; `Review: standard` runs `just-review` (strong/reasoning model, max 2 blocker fix rounds). Run a read-only strong/reasoning audit before stateful/data ops or risky multi-step Direct commits.
-- Check modified UI against `just-ux-and-ui`.
-- Never claim completion without running the full suite in this turn and reading exit code `0`.
-
-Summarize the changes and print exact passing commands. Ask the user if everything works as expected; on confirmation, archive `.just/<slug>/` into `.just/archive/<YYYY-MM-DD>-<slug>/` (reopenable anytime by moving it back to `.just/<slug>/`), then hand off to `just-ship`.
+## Done when
+All tasks pass `Verify`, review blockers are resolved, and `references/finish-branch.md` completes.

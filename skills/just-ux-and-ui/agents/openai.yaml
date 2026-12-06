@@ -1,0 +1,3 @@
+interface:
+  display_name: "Just UX and UI"
+  short_description: "Verify production UI states, accessibility, and live browser flows"

@@ -1,16 +1,23 @@
 ---
 name: just-research
-description: Research a topic, API, or codebase question against primary sources in a fresh background subagent and save a cited report (Verified: YYYY-MM-DD).
+description: "Use when an unfamiliar external API, standard, or spec needs primary-source lookup."
 ---
 
 # just-research
 
-Delegate standalone research so the main thread stays clean.
+Collect verified facts about an external API, standard, or spec. Facts only; no architecture recommendations.
 
-1. Launch one fresh-context background subagent (set `model:`) to read and gather evidence asynchronously.
-2. Ground every claim directly in **primary sources** (official docs, source code, RFCs/PEPs, first-party APIs), citing exact URLs or `file:symbol` references.
-3. Stamp findings `Verified: YYYY-MM-DD`, and label any unconfirmed claim or missing runtime fact `unverified`.
-4. Write one Markdown report with **Question**, **Key Findings** (primary citations), and **Open Gaps**.
-5. **Save path:** match the repository's existing research/notes directory (`docs/research/`, `docs/notes/`); when none exists, write locally to `.just/research/<YYYY-MM-DD>-<slug>.md` (gitignored) so the user can promote it if desired.
+## Steps
+Start every subagent with a fresh context window; pass only an isolated task block and exact file paths.
+1. Launch one Fast background subagent restricted to primary sources: official docs, source code, RFCs/PEPs, live APIs.
+2. Stamp every claim `Verified: YYYY-MM-DD` with a URL or `file:line`. Label anything unconfirmed `unverified`.
+3. Write the report with three sections: **Question**, **Key Findings**, **Open Gaps**.
+   - Save it in an existing repo research folder (`docs/research/`, `docs/notes/`), or
+   - locally at `.just/research/<YYYY-MM-DD>-<slug>.md`. Before the first write, ensure `.just/` appears once in the file printed by `git rev-parse --git-path info/exclude`. Never edit `.gitignore`.
 
-Done when every claim carries a primary source or `unverified` tag and the saved file path is reported.
+## Boundaries
+- Never call `just-aim-higher`; it may call this skill, not the reverse.
+- Pure conceptual or git questions do not need this skill.
+
+## Done when
+Every claim has a primary source or an `unverified` tag, and the saved file path is printed.

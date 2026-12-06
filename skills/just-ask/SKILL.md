@@ -1,30 +1,26 @@
 ---
 name: just-ask
-description: Front door for just-develop: clarifies intent with round-based independent questions, explains in plain words, provides read-only Git First-Aid, and routes to the right skill.
+description: "Use when a goal lacks a concrete outcome, has open user decisions, or git is stuck."
 ---
 
 # just-ask
 
-Help the user turn a rough idea, a stuck branch, or a question into a concrete next step.
+Close open decisions before any build work, or explain a stuck git state.
 
-Ask 1 to 3 independent questions per round. Give each question 2 or 3 concrete options, with the recommended one first. Explain technical terms in plain words the first time they come up.
+## Gather facts first
+Start every subagent with a fresh context window; pass only an isolated task block and exact file paths.
+Inside a repository, dispatch a Fast read-only subagent (or inspect directly if no subagent tool exists) to collect facts before asking. Skip lookup when no repository exists.
 
-If the user says they do not understand something, pause and explain the diff, error, or choice with one concrete example, then go back to where you were.
+## Resolve Decision Blockers
+1. Identify the 1-3 open decisions that actually change architecture, scope, or observable behavior. Defer minor details that have safe defaults.
+2. Present each blocker cleanly without decorative icons:
+   - `Decision 1 — <topic>`
+   - `Default: <option phrased so "ok" accepts it>`
+   - `Alternatives: <1-2 short options with trade-offs>`
+3. Ask in tight rounds until no blocker remains. On risk, irreversible effects, or user confusion, switch to full plain prose in the user's language with one concrete example.
 
 ## Git first-aid (read-only)
+When git is stuck, run `git status -sb`, `git log --oneline --graph -n 8`, and `git reflog -n 8`. Explain the state plainly and give safe copy-paste commands for the user to run. Never run history-rewriting or branch-mutating commands yourself.
 
-When the user hits divergent branches, merge conflicts, or a blocked hook:
-
-1. Inspect with read-only commands (`git status -sb`, `git log --oneline --graph -n 8`, `git reflog -n 8`). Do not run branch-mutating or destructive git commands.
-2. Explain in plain words what happened on their branch.
-3. Give 2 or 3 safe recovery options with pros and cons, recommended one first, and put the exact `git` commands in a code block for them to run.
-
-## Routing
-
-- Repo setup or migration: suggest `/just-setup`
-- Standalone research or docs/API investigation: load `just-research`
-- Building, changing, or refactoring: load `just-develop`
-- Bug or slowdown: load `just-debug`
-- Code review, repo audit, or `shortcut:` debt check: load `just-review`
-- Finishing a branch or opening a PR: load `just-ship`
-- Switching client, session, or teammate: suggest `/just-handoff`
+## Done when
+All decision blockers are closed. Then call the next Auto skill with `Call the Skill tool with "<name>"` (one skill per call), or tell the user to run `/just-setup`, `/just-rewind`, or `/just-handoff` when one of those fits.

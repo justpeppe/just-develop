@@ -1,7 +1,4 @@
-*.log
-__pycache__/
 .DS_Store
-node_modules/
+__pycache__/
+*.py[cod]
 .ruff_cache/
-.pytest_cache/
-.just/

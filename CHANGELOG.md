@@ -1,14 +1,44 @@
-# just-develop
+# Changelog
 
-## 0.1.0
+All notable changes to this project are documented in this file.
 
-### Minor Changes
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
+adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-- 734cf79: The guardrail now also denies hook-skipping and history-rewriting git forms: `-c core.hooksPath`, `config core.hooksPath`, alias config, `rebase`, `update-ref`, `filter-branch`, `tag -d/-f`, `reset --keep/--merge`, `reflog expire/delete`, `SKIP=` env, and inline python/node or `Start-Process` calls to blocked git. Docs now call it a best-effort filter, not a security boundary.
-- 446898f: Align manifests, multi-client hooks (Antigravity, Claude Code, Codex), and skills with client standards; rewrite `hooks/guardrail.py` modularly under 5k tokens/file (`git worktree` allowed, `merge` stays blocked); migrate `tests/` to `unittest` with `scripts/check_token_cap.py`; add `just-research`, `.just/archive/`, subagent token economy, and GitHub release automation.
+## [1.0.0] - 2026-12-06
 
-## 0.0.1
+Greenfield release of `just-develop 1.0.0`: a portable, cross-client engineering workflow with a
+fixed scope of 12 skills.
 
-### Initial Release
+### Added
 
-- Standalone, non-invasive cross-agent plugin for Claude Code, Codex, and Antigravity (`14` skills, `rules/AGENTS.md`, `hooks/guardrail.py`, and optional `examples/personal-config/`).
+- **12 skills**, 9 Auto and 3 Manual:
+  - Auto: `just-ask`, `just-research`, `just-aim-higher`, `just-develop`, `just-code-design`,
+    `just-tdd`, `just-debug`, `just-code-review`, `just-ux-and-ui`.
+  - Manual: `just-rewind`, `just-setup`, `just-handoff`, each protected by
+    `disable-model-invocation: true`, `policy.allow_implicit_invocation: false`, and a body
+    portability guard for hosts that ignore the flag.
+- **Universal router** at `rules/AGENTS.md`: one always-loaded rule file covering direct edits,
+  Auto-skill routing order, Manual-skill suggestions, fresh-context subagents, and local `.just/`
+  exclusion.
+- **Six client manifests** for Claude Code, OpenAI Codex, Google Antigravity, and Gemini CLI / Qwen
+  Code, with version pointers kept in sync by `.version-bump.json`, plus direct `skills/*/SKILL.md`
+  folder compatibility for `npx skills`.
+- **Cross-OS `SessionStart` hook** at `hooks/claude-hooks.json` with a Windows `cmd.exe` and Unix
+  bash polyglot wrapper, fail-open when bash is absent, and zero double-loading on Antigravity.
+- **Local-only `.just/`** for plans, research, archive, rewind notes, and decisions: excluded through
+  `git rev-parse --git-path info/exclude`, never through `.gitignore`, and never committed.
+- **Pure Python stdlib contributor tooling**: `tests/run.py`, `scripts/sync_version.py`,
+  20,000 B per-file size checks in `tests/`, closed-grammar frontmatter validation, secret and path
+  scanning, and cross-OS CI.
+- **`docs/portability.md`** with the per-client install, upgrade, and uninstall matrix, and
+  **`NOTICE`** with third-party credits and MIT license notices.
+
+### Notes
+
+- No PR skills in `1.0.0`; local branch completion lives in `just-develop`'s
+  `references/finish-branch.md`.
+- No default `PreToolUse` guardrails and no local git hooks; contributor verification runs through
+  tests and CI.
+
+[1.0.0]: https://github.com/justpeppe/just-develop/releases/tag/v1.0.0

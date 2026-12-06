@@ -1,0 +1,33 @@
+{
+  "version": "1.0.0",
+  "targets": [
+    {
+      "file": ".claude-plugin/plugin.json",
+      "pointer": "/version"
+    },
+    {
+      "file": ".claude-plugin/marketplace.json",
+      "pointer": "/metadata/version"
+    },
+    {
+      "file": ".claude-plugin/marketplace.json",
+      "pointer": "/plugins/0/version"
+    },
+    {
+      "file": ".codex-plugin/plugin.json",
+      "pointer": "/version"
+    },
+    {
+      "file": ".agents/plugins/marketplace.json",
+      "pointer": "/plugins/0/version"
+    },
+    {
+      "file": ".antigravity-plugin/plugin.json",
+      "pointer": "/version"
+    },
+    {
+      "file": "gemini-extension.json",
+      "pointer": "/version"
+    }
+  ]
+}
