@@ -1,0 +1,19 @@
+{
+  "name": "just-develop",
+  "owner": {
+    "name": "justpeppe",
+    "email": "justpeppe@users.noreply.github.com"
+  },
+  "metadata": {
+    "description": "Cross-agent engineering workflow: ask, research, plan, build, test, debug, review, and finish locally.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "just-develop",
+      "source": "./",
+      "version": "1.0.0",
+      "description": "Cross-agent engineering workflow: ask, research, plan, build, test, debug, review, and finish locally."
+    }
+  ]
+}

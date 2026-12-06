@@ -10,6 +10,7 @@ TESTS_DIR = Path(__file__).resolve().parent
 if str(TESTS_DIR) not in sys.path:
     sys.path.insert(0, str(TESTS_DIR))
 
+from manifest_checks import validate_manifests  # noqa: E402
 from repo_checks import (  # noqa: E402
     check_markdown_links,
     check_no_crlf,
@@ -45,6 +46,7 @@ __all__ = [
     "parse_frontmatter",
     "scan_secrets_and_paths",
     "validate_gitattributes",
+    "validate_manifests",
     "validate_repository",
     "validate_router",
     "validate_skills_dir",
@@ -373,6 +375,8 @@ def validate_router(repo_root: Path) -> list[str]:
     errors: list[str] = []
     if b"\r" in data:
         errors.append(f"{path}: CR/CRLF line endings are not allowed")
+    if any(byte < 0x20 and byte not in (0x09, 0x0A) for byte in data):
+        errors.append(f"{path}: control characters are not allowed")
     try:
         lines = data.decode("utf-8").splitlines()
     except UnicodeDecodeError:
@@ -400,13 +404,17 @@ def validate_gitattributes(repo_root: Path) -> list[str]:
     return [f"{path}: must contain a non-comment eol=lf rule"]
 
 
-def validate_repository(repo_root: Path, require_skills: bool = False) -> list[str]:
+def validate_repository(
+    repo_root: Path, require_skills: bool = False, require_manifests: bool = False
+) -> list[str]:
     """Run every package check against a repository root."""
     root = Path(repo_root)
     errors: list[str] = []
     errors.extend(validate_router(root))
     errors.extend(scan_secrets_and_paths(root))
     errors.extend(check_markdown_links(root))
+    if (root / ".claude-plugin").is_dir() or require_manifests:
+        errors.extend(validate_manifests(root))
     skills_dir = root / "skills"
     if skills_dir.is_dir() or require_skills:
         errors.extend(validate_skills_dir(skills_dir))

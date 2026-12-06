@@ -271,6 +271,8 @@ class RepoHygieneTests(unittest.TestCase):
         self.assertTrue(vp.validate_router(self.root))
         self.write("rules/AGENTS.md", "line1\rline2\n")
         self.assertTrue(vp.validate_router(self.root))
+        self.write("rules/AGENTS.md", "hello\x1bworld\n")
+        self.assertTrue(vp.validate_router(self.root))
         self.write("rules/AGENTS.md", "\n".join(["x"] * 41) + "\n")
         self.assertTrue(vp.validate_router(self.root))
         self.write("rules/AGENTS.md", "a" * 1201 + "\n")

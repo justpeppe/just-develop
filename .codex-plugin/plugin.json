@@ -1,0 +1,38 @@
+{
+  "name": "just-develop",
+  "version": "1.0.0",
+  "description": "Cross-agent engineering workflow: ask, research, plan, build, test, debug, review, and finish locally.",
+  "author": {
+    "name": "justpeppe",
+    "url": "https://github.com/justpeppe"
+  },
+  "homepage": "https://github.com/justpeppe/just-develop",
+  "repository": "https://github.com/justpeppe/just-develop",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "workflow",
+    "tdd",
+    "debugging",
+    "code-review",
+    "handoff"
+  ],
+  "skills": "./skills/",
+  "hooks": {},
+  "interface": {
+    "displayName": "just-develop",
+    "shortDescription": "Ask, plan, build, test, debug, and review cleanly",
+    "developerName": "justpeppe",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Help me clarify and plan a change safely.",
+      "Review my branch changes before I finish."
+    ],
+    "websiteURL": "https://github.com/justpeppe/just-develop"
+  }
+}
