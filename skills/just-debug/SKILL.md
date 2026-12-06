@@ -29,10 +29,13 @@ and the 3-attempt stop contract.
 - If needed, add temporary diagnostic logging only at module boundaries to inspect values, branches,
   or timings; track every touched file and line, and never log secrets or full records.
 
-## Step 3 — Delegate the regression test and the fix
+## Step 3 — Regression test and minimal fix
 
-- `Call the Skill tool with "just-tdd"` so the minimized repro becomes a failing regression test
-  first, then the smallest fix that makes it pass.
+- If no focused failing regression test covers the bug yet, `Call the Skill tool with "just-tdd"`
+  so the minimized repro becomes a failing regression test first, then write the smallest fix
+  that makes it pass.
+- If a focused failing regression test already covers the bug on the public boundary, confirm it
+  fails for the expected reason and write the smallest fix that makes it pass.
 - Keep the test on the public boundary and free of mock-only proof; the repro, not the
   implementation, defines expected behavior.
 - Do not refactor while moving from fail to pass. Clean up structure only after tests pass.
