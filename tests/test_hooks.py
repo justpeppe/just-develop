@@ -286,7 +286,11 @@ class WindowsHookTests(unittest.TestCase):
                 text=True,
                 check=False,
             )
-            self.assertEqual(chosen.returncode, 0, chosen.stderr)
+            self.assertEqual(
+                chosen.returncode,
+                0,
+                f"stdout={chosen.stdout!r} stderr={chosen.stderr!r}",
+            )
             payload = json.loads(chosen.stdout)
             self.assertEqual(payload["hookSpecificOutput"]["additionalContext"], "from-where")
 
@@ -298,7 +302,11 @@ class WindowsHookTests(unittest.TestCase):
                 text=True,
                 check=False,
             )
-            self.assertEqual(stub_only.returncode, 0, stub_only.stderr)
+            self.assertEqual(
+                stub_only.returncode,
+                0,
+                f"stdout={stub_only.stdout!r} stderr={stub_only.stderr!r}",
+            )
             self.assertEqual(stub_only.stdout, "")
 
 

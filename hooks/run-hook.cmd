@@ -24,12 +24,23 @@ if not "%ProgramFiles%"=="" if exist "%ProgramFiles%\Git\bin\bash.exe" set "BASH
 if not defined BASH_EXE if not "%ProgramFiles(x86)%"=="" if exist "%ProgramFiles(x86)%\Git\bin\bash.exe" set "BASH_EXE=%ProgramFiles(x86)%\Git\bin\bash.exe"
 if not defined BASH_EXE if not "%LOCALAPPDATA%"=="" if exist "%LOCALAPPDATA%\Programs\Git\bin\bash.exe" set "BASH_EXE=%LOCALAPPDATA%\Programs\Git\bin\bash.exe"
 
-if not defined BASH_EXE if defined SystemRoot for /f "delims=" %%B in ('"%SystemRoot%\System32\where.exe" $PATH:bash 2^>nul') do if not defined BASH_EXE if not "%%~xB"=="" if /i not "%%~dpB"=="%SystemRoot%\System32\" if /i not "%%~dpB"=="%SystemRoot%\Sysnative\" if /i not "%%~dpB"=="%LOCALAPPDATA%\Microsoft\WindowsApps\" set "BASH_EXE=%%B"
+if not defined BASH_EXE if defined SystemRoot for /f "delims=" %%B in ('"%SystemRoot%\System32\where.exe" $PATH:bash 2^>nul') do call :pick_bash "%%B"
 
 if not defined BASH_EXE exit /b 0
 
 "%BASH_EXE%" "%HOOK_DIR%%~1" %2 %3 %4 %5 %6 %7 %8 %9
 exit /b %ERRORLEVEL%
+
+:pick_bash
+if defined BASH_EXE exit /b 0
+if "%~x1"=="" exit /b 0
+set "CAND_DIR=%~dp1"
+if /i "%CAND_DIR%"=="%SystemRoot%\System32\" exit /b 0
+if /i "%CAND_DIR%"=="%SystemRoot%\Sysnative\" exit /b 0
+if /i "%CAND_DIR%"=="%LOCALAPPDATA%\Microsoft\WindowsApps\" exit /b 0
+if /i "%CAND_DIR:~-23%"=="\Microsoft\WindowsApps\" exit /b 0
+set "BASH_EXE=%~1"
+exit /b 0
 CMDBLOCK
 
 if [ "${JUST_DEVELOP_NO_BASH:-}" = "1" ]; then
