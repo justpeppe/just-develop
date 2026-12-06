@@ -1,0 +1,3 @@
+interface:
+  display_name: "Just Debug"
+  short_description: "Prove a root cause before fixing a bug, failing test, or flake"

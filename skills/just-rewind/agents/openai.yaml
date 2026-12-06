@@ -1,0 +1,5 @@
+interface:
+  display_name: "Just Rewind"
+  short_description: "Audit session friction and agent docs, then route fixes to checks"
+policy:
+  allow_implicit_invocation: false

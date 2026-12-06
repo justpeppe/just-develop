@@ -1,0 +1,5 @@
+interface:
+  display_name: "Just Handoff"
+  short_description: "Write a redacted one-way handoff note in the OS temp folder"
+policy:
+  allow_implicit_invocation: false
