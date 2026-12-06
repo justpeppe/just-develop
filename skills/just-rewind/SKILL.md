@@ -25,10 +25,12 @@ Definitions of `Redundant`, `Stale`, `Duplicated`, and `Vague` live in
 
 ## 2. Run telemetry-first log filter safely
 
-Never load an entire transcript or `.jsonl` file larger than 100 KB straight into context. Stream
-it through an inline Python 3 stdlib filter that redacts secrets and machine home paths BEFORE
-printing, caps each printed line at `<= 500 B` UTF-8, limits printed records (default `200`), and
-aggregates errors, largest record size, and repeated file reads.
+The streaming line filter works across JSONL transcripts (Claude Code, Codex, Antigravity,
+OpenCode), pretty-printed JSON (Gemini CLI), and plain text logs. Never load an entire
+transcript or log file larger than 100 KB straight into context. Stream it through an inline
+Python 3 stdlib filter that redacts secrets and machine home paths BEFORE printing, caps each
+printed line at `<= 500 B` UTF-8, limits printed records (default `200`), and aggregates errors,
+largest record size, and repeated file reads.
 
 Unix and macOS launcher (`path/to/session.jsonl [limit]`):
 
@@ -43,8 +45,8 @@ PATTERNS = [
     ("secret", r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
     ("home", r"(?i)(?:[A-Za-z]:[\\/]{1,2}|(?<![A-Za-z0-9_./])[\\/]{1,2})(?:Users|home)[\\/]{1,2}[^\\/\s\"\x27]+"),
 ]
-ERR_RE = re.compile(r"\"is_error\"\s*:\s*true|\bError:")
-PATH_RE = re.compile(r"\"(?:file_path|path)\"\s*:\s*\"([^\"]+)\"")
+ERR_RE = re.compile(r"(?i)\"is_error\"\s*:\s*true|\"status\"\s*:\s*\"(?:error|failed)\"|\"exit_?code\"\s*:\s*[1-9]\d*|\"error\"\s*:\s*(?:\"(?!\")|\{(?!\})|true)|\b(?:Error|Traceback|Exception):")
+PATH_RE = re.compile(r"(?i)\"(?:file_?path|path|target_file|filename)\"\s*:\s*\"(?:\\\")?([^\"]+?)(?:\\)?\"")
 limit = int(sys.argv[2]) if len(sys.argv) > 2 else 200
 total = errors = largest = 0
 reads = {}
@@ -58,7 +60,8 @@ with open(sys.argv[1], encoding="utf-8", errors="replace") as fh:
         if ERR_RE.search(raw):
             errors += 1
         for path in PATH_RE.findall(raw):
-            reads[path] = reads.get(path, 0) + 1
+            if len(path) >= 2 and path.strip("\\"):
+                reads[path] = reads.get(path, 0) + 1
         if number <= limit:
             prefix = f"{number}: "
             body = raw.encode("utf-8")
@@ -70,7 +73,8 @@ with open(sys.argv[1], encoding="utf-8", errors="replace") as fh:
             print(prefix + snippet)
 if total > limit:
     print(f"... {total - limit} more records suppressed")
-rep = ", ".join(f"{p} x{c}" for p, c in sorted(reads.items()) if c >= 2) or "none"
+top = sorted(((c, p) for p, c in reads.items() if c >= 2), key=lambda x: (-x[0], x[1]))[:10]
+rep = ", ".join(f"{p} x{c}" for c, p in top) or "none"
 print(f"SUMMARY lines={total} errors={errors} largest={largest}B repeated={rep}")
 ' path/to/session.jsonl
 ```

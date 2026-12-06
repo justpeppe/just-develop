@@ -112,6 +112,38 @@ class RewindAndHandoffFilterTests(unittest.TestCase):
             self.assertIn("... 6 more records suppressed", limited_lines)
             self.assertIn("lines=9 errors=2", limited_lines[-1])
 
+    def test_rewind_filter_handles_multi_client_transcript_schemas(self) -> None:
+        code = _extract_snippet(REWIND_SKILL, REWIND_SNIPPET_RE)
+        claude_path = "/" + "Users" + "/dev1/repo/mod.py"
+        ag_path = "/" + "Users" + "/dev2/ag/app.py"
+        codex_path = "C:" + "\\" + "Users" + "\\" + "dev3" + "\\" + "codex" + "\\" + "run.py"
+        oc_path = "/" + "home" + "/dev4/oc/main.ts"
+        gem_path = "/" + "Users" + "/dev5/gem/index.js"
+        lines = [
+            json.dumps({"type": "tool_result", "is_error": True, "file_path": claude_path}),
+            json.dumps({"exitCode": 1, "content": "command failed"}),
+            json.dumps({"type": "GENERIC", "status": "ERROR", "Path": f'"{ag_path}"'}),
+            json.dumps(
+                {"type": "GENERIC", "status": "DONE", "error": None, "Path": f'"{ag_path}"'}
+            ),
+            json.dumps({"status": "DONE", "error": "", "exit_code": 0, "nested": {"error": {}}}),
+            json.dumps({"exit_code": 2, "path": codex_path}),
+            json.dumps({"status": "failed", "filePath": oc_path}),
+            json.dumps({"status": "completed", "filePath": oc_path}),
+            json.dumps({"status": "error", "file_path": gem_path}, indent=2),
+        ]
+        with tempfile.TemporaryDirectory() as td:
+            log_file = Path(td) / "multi.jsonl"
+            log_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            proc = _run_snippet(code, str(log_file))
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            for forbidden in ("dev1", "dev2", "dev3", "dev4", "dev5", "Users"):
+                self.assertNotIn(forbidden, proc.stdout)
+            summary = proc.stdout.splitlines()[-1]
+            self.assertIn("errors=6", summary, summary)
+            self.assertIn("<redacted-home>/ag/app.py x2", summary, summary)
+            self.assertIn("<redacted-home>/oc/main.ts x2", summary, summary)
+
     def test_handoff_verify_snippet_accepts_clean_and_rejects_dirty(self) -> None:
         code = _extract_snippet(HANDOFF_SKILL, HANDOFF_SNIPPET_RE)
         with tempfile.TemporaryDirectory() as td:
