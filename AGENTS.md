@@ -1,0 +1,31 @@
+# just-develop contributor rules
+
+`just-develop` is a public, cross-client plugin for Claude Code, Codex, Antigravity, Gemini CLI, and
+`npx skills`. This file governs development of the repository itself; it is never shipped as plugin
+rules.
+
+## Never commit
+- Machine paths, personal profiles, credentials, tokens, or anything under `.just/`.
+- Generated caches such as `__pycache__/`, `.ruff_cache/`, or editor metadata.
+
+## Branches and commits
+- Branch names: `<type>/<slug>` where `type` is one of `feat`, `fix`, `refactor`, `docs`, `test`,
+  `chore`; `slug` is lowercase words joined by `-`.
+- Commit format: `<type>(<scope>): <description>` with `scope` from `flow`, `hooks`, `scripts`,
+  `skills`, `docs`, `tests`, or `merge: <description>`.
+- Subject: one line, at most 15 words, compact and specific, zero `Co-Authored-By` trailers.
+
+## Local state
+- Everything under `.just/` (plans, research, archive, rewind, and personal `.just/decisions/`
+  notes) stays strictly local and is never committed. Before writing inside `.just/`, add `.just/`
+  once to `git rev-parse --git-path info/exclude`.
+
+## Verification
+Run all of these after every edit; each must exit `0`:
+- `python3 -X utf8 -I tests/run.py`
+- `python3 -X utf8 -I scripts/sync_version.py --check`
+- `ruff check . && ruff format --check .`
+
+## Decisions
+Keep personal architectural decision notes locally under `.just/decisions/` with date, status,
+pros/cons, and source; never commit `.just/`.

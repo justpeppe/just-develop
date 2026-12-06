@@ -1,0 +1,19 @@
+# NOTICE
+
+just-develop 1.0.0 — 2026-12-06
+
+This repository is informed by the following primary sources and third-party projects. Licenses are
+as published upstream; `unverified` means the license file was not read directly at authoring time.
+
+| Source | License | Used for |
+| --- | --- | --- |
+| `mattpocock/skills` (`github.com/mattpocock/skills`) | MIT | `writing-for-agents`, `SKILL-MECHANICS` (Auto vs Manual, `agents/openai.yaml`, `Call the Skill tool`), `grilling` frontier rounds, `tdd`, `diagnosing-bugs`, 2-axis `code-review`, `retro`, `research`, `setup-matt-pocock-skills` idempotent `AGENTS.md` updates, opt-in git guardrails. |
+| `obra/superpowers` (`github.com/obra/superpowers`) | MIT | `run-hook.cmd` and empty-`PATH` `SessionStart` injection (`startup|clear|compact`), `.version-bump.json`, `20,000 B` cap (`test-skill-size`), `using-git-worktrees` Step 0 and native-tool-first, `finishing-a-development-branch` detached-HEAD awareness. |
+| `DietrichGebert/ponytail` (`github.com/DietrichGebert/ponytail`) | MIT | 6-step smallest-change ladder, `shortcut: <limit>, <upgrade>` debt ledger, 4-line plain-English review format, thin adapter portability matrix (`agent-portability.md`). |
+| `stablyai/orca` (`github.com/stablyai/orca`) | MIT | Orchestration versus one-way handoff split, no vague `utils`/`helpers` filenames. |
+| `cryptosecco/orca-regia-plugin` (`github.com/cryptosecco/orca-regia-plugin`) | MIT | Decision-queue UX with the `Recommended` option first. |
+| `anthropics/claude-plugins-official` (`claude-code-setup`) | unverified (license file not directly read) | Read-only project analyzer and capped recommendation taxonomy for `just-setup` Phase 1. |
+| `google/elephant-goldfish-model` (`github.com/google/elephant-goldfish-model`) | unverified (license file not directly read) | Context-rich Elephant versus stateless cold Goldfish plan-review gate. |
+| `agentskills.io` | Open | `SKILL.md` frontmatter and one-level `references/` layout. |
+| `arXiv:2602.07900` and ISWT Essays | Paper / Essay | Anti-tautology testing: pre-test `Test Spec` plus an independent `Test Oracle`. |
+| Andrej Karpathy Guidelines | Article | Think before coding, surgical changes, goal-driven verification. |
