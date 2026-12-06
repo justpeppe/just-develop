@@ -1,0 +1,70 @@
+---
+name: just-code-review
+description: "Use when reviewing a diff, auditing codebase health, or listing TODO debt; session audits use /just-rewind."
+---
+
+# just-code-review
+
+Pick one mode before reading code and state which mode you are in. Do not mix a diff verdict with
+a whole-repository audit verdict.
+
+Read `references/code-review.md` for the checklist, severity levels, finding format, Worst-Case
+Check, and `TODO / FIXME / HACK` ledger rules.
+
+## Subagents
+
+Start every subagent with a fresh context window; pass only an isolated task block and exact file paths.
+
+## Mode 1 — Diff Review (`BASE..HEAD` or Uncommitted)
+
+Use when the user asks to review committed branch changes or uncommitted working-tree changes.
+
+1. Establish the exact diff:
+   - For branch diffs, run `git diff --stat BASE..HEAD` and `git diff BASE..HEAD` (use the merge
+     base against the default branch if no base is given and state it).
+   - For uncommitted work, run `git diff HEAD` plus `git status --porcelain` so staged, unstaged,
+     and untracked files are all included.
+2. Spawn 2 parallel cold reviewers (`fork_turns: "none"` on Codex):
+   - **Pass 1 — Code, Callers & Safety:** modified files plus call sites, real load, trust
+     boundaries, error paths, and structural smells; cites `just-code-design` rather than
+     restating its rules.
+   - **Pass 2 — Scope, Contract & Test Proof:** diff against `.just/<slug>/plan.md` or the user
+     request, scope creep, tautological or mock-only tests, and **Worst-Case Check** (promise ->
+     failure/abuse case -> proof or blocker) for every `Reversible: no` or security-sensitive
+     change.
+3. Verify every finding against the real code before accepting it. Drop anything you cannot point
+   at with `path:line`.
+4. Report each finding in 3 plain-English parts under `Must fix`, `Should fix`, or `Nice to have`:
+   - `Location:` `<path:line> — <changed behavior>`
+   - `Risk:` `<concrete impact if left unfixed>`
+   - `Change:` `<smallest concrete fix>`
+5. Do not rewrite the branch yourself unless the user asks; finish the review first.
+
+## Mode 2 — Repo Audit & `TODO / FIXME / HACK` Debt Ledger
+
+Use when the user asks for codebase health, risk areas, cleanup candidates, or tracked debt.
+
+1. Rank findings in priority order: bugs, security and trust boundaries, untested risky paths,
+   slow paths, then deletion candidates. Each item gets `path:line`, risk, and a concrete fix.
+2. Grep for `TODO`, `FIXME`, and `HACK` comments across the repository and build the debt ledger
+   with columns: `Location | Note | Revisit condition | Status` (`ok`, `no-trigger`,
+   `triggered`). Any entry missing a revisit condition or whose trigger is already met is a
+   review finding.
+3. Flag high-churn modules that make raw external dependency calls with no revisit note as review
+   candidates.
+4. Keep the report focused on the highest-value fixes the user can act on now.
+
+## Boundaries
+
+- Session friction, token waste, and agent docs or rules are not code review. Tell the user to run
+  `/just-rewind` for a session audit.
+- Hook, linter, MCP, and automation configuration is not code review. Tell the user to run
+  `/just-setup` for repository automation advice.
+- Plan-gate review with the Cold Plan Review (Goldfish gate) contract belongs to `just-develop`;
+  do not duplicate its review rules here.
+
+## Done when
+
+- Mode 1 prints `Verdict: Ship` only when zero `Must fix` findings remain, or `Verdict: Fix <N> first` (where `<N>` is the `Must fix` count), plus `Not checked: <areas>`.
+- Mode 2 prints `Verdict: Top <N> fixes | Nothing critical` plus `Not checked: <areas>`.
+- Every accepted finding is verified against real code and tagged with `path:line`.

@@ -31,6 +31,8 @@ def copy_valid_layout(target: Path) -> None:
         "hooks/run-hook.cmd",
         "hooks/session-start",
         "rules/AGENTS.md",
+        "assets/logo.svg",
+        "assets/icon.png",
     ):
         dest = target / relative
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -120,6 +122,13 @@ class ManifestValidationTests(unittest.TestCase):
         self.assertTrue(
             any("missing contextFileName" in e for e in mc.validate_manifests(self.root))
         )
+
+    def test_missing_manifest_asset_target_is_rejected(self) -> None:
+        (self.root / "assets" / "icon.png").unlink()
+        self.assertTrue(any("interface.logo" in e for e in mc.validate_manifests(self.root)))
+        copy_valid_layout(self.root)
+        edit_json(self.root / ".antigravity-plugin" / "plugin.json", {"logo": "assets/missing.svg"})
+        self.assertTrue(any("logo" in e for e in mc.validate_manifests(self.root)))
 
 
 if __name__ == "__main__":

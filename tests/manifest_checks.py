@@ -54,6 +54,7 @@ def _check_claude_plugin(root: Path, errors: list[str]) -> None:
     author = _require_dict(doc, label, "author", errors)
     if author is not None:
         _require_strings(author, f"{label}:author", ("name", "url"), errors)
+    _check_asset_path(root, label, "logo", doc.get("logo"), errors)
     if doc.get("hooks") != "./hooks/claude-hooks.json":
         errors.append(f"{label}: hooks must equal './hooks/claude-hooks.json'")
     if "skills" in doc:
@@ -82,6 +83,21 @@ def _check_claude_marketplace(root: Path, errors: list[str]) -> None:
         errors.append(f"{label}: plugins[0].source must equal './'")
 
 
+def _check_asset_path(root: Path, label: str, key: str, value: object, errors: list[str]) -> None:
+    if value is None:
+        return
+    if not isinstance(value, str) or not value.strip():
+        errors.append(f"{label}: {key} must be a non-empty string")
+        return
+    resolved = (root / value).resolve()
+    try:
+        inside = resolved.is_relative_to(root.resolve())
+    except OSError:
+        inside = False
+    if not inside or not resolved.is_file():
+        errors.append(f"{label}: missing asset target for {key}: {value}")
+
+
 def _check_codex_plugin(root: Path, errors: list[str]) -> None:
     label = ".codex-plugin/plugin.json"
     doc = _load_json_dict(root, label, errors)
@@ -105,6 +121,8 @@ def _check_codex_plugin(root: Path, errors: list[str]) -> None:
         caps = iface.get("capabilities")
         if not isinstance(caps, list) or not caps:
             errors.append(f"{label}: interface.capabilities must be a non-empty array")
+        _check_asset_path(root, label, "interface.composerIcon", iface.get("composerIcon"), errors)
+        _check_asset_path(root, label, "interface.logo", iface.get("logo"), errors)
 
 
 def _check_agents_marketplace(root: Path, errors: list[str]) -> None:
@@ -140,6 +158,7 @@ def _check_antigravity_plugin(root: Path, errors: list[str]) -> None:
     author = _require_dict(doc, label, "author", errors)
     if author is not None:
         _require_strings(author, f"{label}:author", ("name", "url"), errors)
+    _check_asset_path(root, label, "logo", doc.get("logo"), errors)
 
 
 def _check_gemini_extension(root: Path, errors: list[str]) -> None:
