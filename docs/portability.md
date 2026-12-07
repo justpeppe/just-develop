@@ -149,10 +149,13 @@ version.
 4. Upgrade by reinstalling from the updated source; uninstall with `agy plugin uninstall just-develop`
    or via the plugin manager.
 
-**Duplicate skills warning:** do not also install these skills for Antigravity with `npx skills`. A
-global install (`-g`) places them in `~/.gemini/config/skills/` and a project install in
-`.agents/skills/`; Antigravity reads both in addition to plugin skills, so each skill shows up twice.
-Use one method.
+**Duplicate skills warning:** do not install `just-develop` both as the native Antigravity plugin and
+with `npx skills`, either globally or in a workspace `.agents/skills/`.
+
+Antigravity then sees each skill twice. This happens with a global `npx skills` install that places or
+links skills in `~/.gemini/config/skills/`, and with copies in `.agents/skills/` inside a workspace.
+A global install may also keep a copy in `~/.agents/skills/`: that matters when a workspace or another
+agent scans that folder. Pick one install method, or remove the duplicate copies.
 ([Antigravity skills](https://antigravity.google/docs/skills),
 [`skills` agent paths](https://github.com/vercel-labs/skills/blob/main/src/agents/definitions.ts);
 checked 2026-12-07.)
@@ -173,8 +176,8 @@ checked 2026-12-07.)
 3. Uninstall with `npx skills@latest remove <skill-name>`.
 4. There are no hooks or always-on rules in this path; add the router text to the target
    repository's `AGENTS.md` if you want it loaded automatically.
-5. If the native Antigravity plugin is installed, do not select Antigravity here (globally or in a
-   project): it would load each skill twice. See the warning under Google Antigravity.
+5. If the native Antigravity plugin is installed, do not also install these skills here for
+   Antigravity, globally or in a workspace. See the duplicate warning under Google Antigravity.
 
 ## Verifying a checkout
 

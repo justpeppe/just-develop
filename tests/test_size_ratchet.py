@@ -55,6 +55,19 @@ class SizeRatchetTests(unittest.TestCase):
     def commit(self) -> None:
         self.git("commit", "-q", "-m", "step")
 
+    def stage_entry(self, mode: str, name: str, content: bytes) -> None:
+        """Stage a blob under any mode and name without touching the filesystem."""
+        blob = subprocess.run(
+            ["git", "hash-object", "-w", "--stdin"],
+            cwd=self.repo,
+            env=self.env,
+            input=content,
+            capture_output=True,
+            check=True,
+            timeout=60,
+        ).stdout.decode()
+        self.git("update-index", "--add", "--cacheinfo", f"{mode},{blob.strip()},{name}")
+
     def run_ratchet(self, *args: str) -> subprocess.CompletedProcess:
         return subprocess.run(
             [sys.executable, "-X", "utf8", "-I", str(self.script), *args],
@@ -100,6 +113,39 @@ class SizeRatchetTests(unittest.TestCase):
     def test_new_oversized_unicode_path_fails(self) -> None:
         self.write("città 文.txt", CAP + 1)
         self.assert_exit(1)
+
+    def test_copy_of_oversized_file_fails(self) -> None:
+        self.write("legacy.txt", 30_000)
+        self.commit()
+        self.write("copy.txt", 30_000)
+        self.write("legacy.txt", 30_001)
+        for renames in ("true", "copies"):
+            self.git("config", "diff.renames", renames)
+            result = self.run_ratchet()
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertIn(b"copy.txt", result.stderr)
+            self.assertNotIn(b"legacy.txt", result.stderr)
+
+    def test_copy_status_gets_no_legacy_allowance(self) -> None:
+        namespace = {"__name__": "ratchet"}
+        exec(compile(_block("python"), "ratchet", "exec"), namespace)
+        namespace["git"] = lambda *args: b"C100\0a\0b\0R100\0c\0d\0M\0e\0"
+        self.assertEqual(namespace["changed"]([]), [(None, "b"), ("c", "d"), ("e", "e")])
+
+    def test_staged_symlink_does_not_crash(self) -> None:
+        self.stage_entry("120000", "link", b"missing-target")
+        self.assert_exit(0)
+        self.commit()
+        self.stage_entry("100644", "link", b"a" * (CAP + 1))
+        self.assert_exit(1)
+
+    def test_oversized_path_with_spaces_and_quotes_fails(self) -> None:
+        quote = "" if os.name == "nt" else '"'
+        name = f"dir name/it's {quote}très{quote} 文.txt"
+        self.stage_entry("100644", name, b"a" * (CAP + 1))
+        result = self.run_ratchet()
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn(name.encode(), result.stderr)
 
     def test_lockfiles_binary_and_minified_are_skipped(self) -> None:
         for name in ("package-lock.json", "yarn.lock", "go.sum", "app.min.js"):

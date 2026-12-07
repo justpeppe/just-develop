@@ -10,6 +10,7 @@ Used by `just-setup` Action 3. A git `pre-commit` check; it is a reminder with t
 | Existing file crossing 20,000 B | fail |
 | Already over, grows at most 1,000 B in this commit | pass |
 | Already over, grows more | fail |
+| Copy of an oversized file | fail, like a new file |
 | Pure rename, shrink, lockfile, binary, minified or generated asset | pass |
 
 The allowance is per commit, so slow growth across many commits is possible. During a merge, other people's growth counts too. An agent needs the user's approval before using `--no-verify`.
@@ -40,7 +41,10 @@ def size(spec):
 
 
 def changed(diff_args):
-    """Return (old_path, new_path) pairs, or None when git cannot produce the diff."""
+    """Return (old_path, new_path) pairs, or None when git cannot produce the diff.
+
+    old_path is None for a copy: it is a new file and inherits no legacy allowance.
+    """
     options = ["--name-status", "-z", "-M", "--no-relative", "--diff-filter=AMRCT"]
     raw = git("diff", *options, *diff_args, "--")
     if raw is None:
@@ -48,8 +52,10 @@ def changed(diff_args):
     fields = iter(raw.decode("utf-8", "surrogateescape").split("\0")[:-1])
     pairs = []
     for status in fields:
-        old = next(fields)
-        pairs.append((old, next(fields) if status[0] in "RC" else old))
+        old = new = next(fields)
+        if status[0] in "RC":  # renames and copies emit two paths
+            new = next(fields)
+        pairs.append((None if status[0] == "C" else old, new))
     return pairs
 
 
@@ -61,7 +67,7 @@ def violation(spec, new, old_spec):
     blob = git("cat-file", "blob", spec)
     if blob is None or b"\0" in blob[:8192]:
         return None
-    before = size(old_spec)
+    before = None if old_spec is None else size(old_spec)
     limit = CAP if before is None or before <= CAP else before + GROWTH
     return f"{new}: {now} B > {limit} B; split by responsibility" if now > limit else None
 
@@ -84,7 +90,8 @@ def main(argv):
         return 2
     failed = 0
     for old, new in pairs:
-        message = violation(prefix + new, new, f"{old_rev}:{old}")
+        old_spec = None if old is None else f"{old_rev}:{old}"
+        message = violation(prefix + new, new, old_spec)
         if message:
             print(message, file=sys.stderr)
             failed = 1
@@ -99,10 +106,10 @@ if __name__ == "__main__":
 
 1. Not a git repository: say so in one line and skip. Never run `git init` for this.
 2. Stop and only print the steps when `git config --get core.hooksPath` returns a value, when a hook manager is configured (Husky, lefthook, the `pre-commit` framework), or when the existing hook is not a shell script. A hooks path can be shared by other repositories or tracked by the team.
-3. Write the script to the path printed by `git rev-parse --git-path file-size-ratchet.py`. In a linked worktree use `<git rev-parse --git-common-dir>/file-size-ratchet.py` instead, because all worktrees share the hook.
+3. Always write the script to `$(git rev-parse --git-common-dir)/file-size-ratchet.py`. This is the one destination in main checkouts and linked worktrees alike: all worktrees share the hook, and the shim reads from there.
 4. Find the hook with `git rev-parse --git-path hooks/pre-commit`.
    - Absent: create it with `#!/bin/sh` followed by the shim.
-   - Present: never overwrite it. Insert the shim right after its first line, so an `exit` or `exec` further down cannot skip it.
+   - Present: never overwrite it. Insert the shim right after its first line, so an `exit` or `exec` further down cannot skip it. Keep a newline before and after the inserted block, adding one when the first line has none, so no line gets glued to a marker.
    - Shim markers already present: replace only that block.
 5. Make the hook executable (`chmod +x`) and keep it LF-only.
 6. Run the script once and report the result. Tell the user how to remove it: delete the marked block and the script.
@@ -127,4 +134,8 @@ fi
 # file-size-ratchet:end
 ```
 
-The shim fails open: without a working Python the commit proceeds with a warning. Say so when installing. On Windows, Git runs this hook with its bundled shell; confirm it with one test commit.
+Failure modes differ; say so when installing:
+- **Fails open:** with no working Python 3, or no script, the commit proceeds with a warning (`exit 0`).
+- **Fails closed:** when the script runs but cannot read the git diff it exits `2` and the commit is refused. A single unreadable entry, such as a submodule link, is skipped.
+
+ On Windows, Git runs this hook with its bundled shell; confirm it with one test commit.
