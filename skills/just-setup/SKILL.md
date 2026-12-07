@@ -8,10 +8,10 @@ description: "Audit repo automations read-only, optionally research gaps and app
 
 Run ONLY when explicitly requested by the user; do not auto-invoke.
 
-Phase 1 is always read-only and is the default. Phase 1.5 (web research) and Phase 2 (local
-changes) run only after the user confirms, Phase 2 one action at a time.
+Step 1 is always read-only and is the default. Step 2 (web research) and Step 3 (local
+changes) run only after the user confirms, Step 3 one action at a time.
 
-## Phase 1 — Cross-Client Readiness Audit (read-only)
+## Step 1 — Cross-Client Readiness Audit (read-only)
 
 Inspect, without modifying anything. First run `git rev-parse --is-inside-work-tree`; outside git,
 audit the folder anyway, say so, and skip git-only items. Report other git errors as they are.
@@ -52,13 +52,13 @@ Each recommendation must include:
   Codex, Antigravity, Gemini CLI / Qwen Code, and `npx skills` when they differ.
 - Mark inferred items `unverified`; the date line covers directly inspected ones.
 
-End Phase 1 with the explicit sentence: **No files were modified.** Offer Phase 2 only if the user
+End Step 1 with the explicit sentence: **No files were modified.** Offer Step 3 only if the user
 asks to apply local hygiene. Never write a hook, linter, MCP config, or CI workflow automatically;
 the only hook this skill writes is the one the user confirms in Action 3.
 
-## Phase 1.5 — Bounded Standards Research (gap-triggered, optional)
+## Step 2 — Bounded Standards Research (gap-triggered, optional)
 
-Step 0, local only: mark each target `present`, `missing`, or `conflicting`, noting actual versions:
+First, locally only: mark each target `present`, `missing`, or `conflicting`, noting actual versions:
 
 1. Linter, formatter, type checker.
 2. Test runner.
@@ -66,7 +66,7 @@ Step 0, local only: mark each target `present`, `missing`, or `conflicting`, not
 4. Agent instructions.
 5. Enforcement hooks and CI.
 
-If nothing is `missing` or `conflicting`, skip this phase. Otherwise name the gaps and ask once. On
+If nothing is `missing` or `conflicting`, skip this step. Otherwise name the gaps and ask once. On
 yes, `Call the Skill tool with "just-research"` (or research inline) for those targets only, answering
 in chat. Budget: at most 5 targets, 2 primary sources per target, 10 fetches total, one pass, each
 claim anchored to a version and date. Leftover gaps are reported, not chased.
@@ -75,7 +75,7 @@ Turn each finding into the first of these that works: (1) config of a tool the r
 test, hook, or CI command; (3) a one-line pointer in `## Agent conventions`; (4) nothing. Never paste a
 style guide. The total stays at most 6 recommendations.
 
-## Phase 2 — Strict opt-in apply (three actions)
+## Step 3 — Strict opt-in apply (three actions)
 
 Ask for confirmation before each action. Declining one does not confirm or cancel another. Outside
 git, Actions 1 and 3 do not apply.
@@ -125,8 +125,8 @@ manager and writes nothing tracked.
 
 ## Done when
 
-- Phase 1 reported verified signals and at most 6 recommendations, and stated that no files changed.
-- If Phase 1.5 ran, it stayed within budget and only targeted gaps.
+- Step 1 reported verified signals and at most 6 recommendations, and stated that no files changed.
+- If Step 2 ran, it stayed within budget and only targeted gaps.
 - If Action 1 ran, `.just/` appears once in `git rev-parse --git-path info/exclude`.
 - If Action 2 ran, `git diff --stat` shows only the confirmed instruction file and the block is
   idempotent on a second run.

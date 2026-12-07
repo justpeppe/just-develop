@@ -7,12 +7,15 @@ description: "Use when news, releases, versions, an external API, library, stand
 
 Collect verified facts about news, releases, versions, or an external API, library, standard, or spec. Design choices stay in `just-aim-higher`; never prescribe an implementation.
 
-## Steps
+## Step 1 — Anchor date and check repo exemplars
+Note today's date (`YYYY-MM-DD`) and anchor every search to it. For this repo's or its language's conventions, read repo exemplars first, then general knowledge.
+
+## Step 2 — Research primary sources
 Start every subagent with a fresh context window; pass only an isolated task block and exact file paths.
-1. Note today's date (`YYYY-MM-DD`) and anchor every search to it. For this repo's or its language's conventions, read repo exemplars first, then general knowledge.
-2. Launch one Fast background subagent restricted to primary sources: official docs, source code, RFCs/PEPs, live registries and APIs. Without subagents, research here one source at a time and end with `Delegation: inline (<reason>)`.
-3. Stamp every claim `Verified: YYYY-MM-DD` with a URL or a code pointer (file plus symbol, heading, or line). Label anything unconfirmed `unverified`.
-4. If asked "must we change or act?", answer `Act now | Plan | Nothing` with the evidence from the source and from this repo.
+Launch one Fast background subagent restricted to primary sources: official docs, source code, RFCs/PEPs, live registries and APIs. Without subagents, research here one source at a time and end with `Delegation: inline (<reason>)`.
+
+## Step 3 — Stamp sources and verdict
+Stamp every claim `Verified: YYYY-MM-DD` with a URL or a code pointer (file plus symbol, heading, or line). Label anything unconfirmed `unverified`. If asked "must we change or act?", answer `Act now | Plan | Nothing` with the evidence from the source and from this repo.
 
 ## Output
 - **Casual question:** answer in chat, plain and short, with sources. Write no file.

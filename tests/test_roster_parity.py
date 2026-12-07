@@ -29,6 +29,17 @@ AUTO_SKILLS = (
 )
 MANUAL_SKILLS = ("just-rewind", "just-setup", "just-handoff")
 ALL_SKILLS = AUTO_SKILLS + MANUAL_SKILLS
+SEQUENTIAL_SKILLS = (
+    "just-aim-higher",
+    "just-debug",
+    "just-develop",
+    "just-handoff",
+    "just-research",
+    "just-rewind",
+    "just-setup",
+)
+MULTI_MODE_SKILLS = ("just-ask", "just-code-review")
+CHECKLIST_SKILLS = ("just-code-design", "just-tdd", "just-ux-and-ui")
 ALLOWED_JUST_NAMES = frozenset(ALL_SKILLS + ("just-develop",))
 SKIP_JUST_SCAN = frozenset({"tests/test_package_validator.py", "tests/test_roster_parity.py"})
 FRESH_CONTEXT_SKILLS = (
@@ -44,6 +55,34 @@ FRESH_CONTEXT_LINE = (
 )
 JUST_TOKEN_PATTERN = re.compile(r"\bjust-[a-z0-9-]+\b")
 ROSTER_ROW_PATTERN = re.compile(r"^\| `/?(just-[a-z-]+)` \|", re.MULTILINE)
+STEP_HEADING_PATTERN = re.compile(r"^Step (\d+) — .+")
+MODE_HEADING_PATTERN = re.compile(r"^Mode (\d+) — .+")
+LEGACY_HEADING_PATTERN = re.compile(r"^(?:Phase |Step \d+:|(?:\d+)\.)")
+
+
+def _markdown_headings(text: str) -> list[tuple[int, str]]:
+    """Return ``(level, title)`` for H1/H2 headings outside frontmatter and code fences."""
+    lines = text.splitlines()
+    start = 0
+    if lines and lines[0] == "---":
+        try:
+            start = lines.index("---", 1) + 1
+        except ValueError:
+            start = 0
+    headings: list[tuple[int, str]] = []
+    in_fence = False
+    for line in lines[start:]:
+        stripped = line.strip()
+        if stripped.startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        if line.startswith("# "):
+            headings.append((1, line[2:].strip()))
+        elif line.startswith("## "):
+            headings.append((2, line[3:].strip()))
+    return headings
 
 
 def _just_scan_scope(root: Path) -> list[tuple[str, Path]]:
@@ -137,6 +176,46 @@ class RosterParityTests(unittest.TestCase):
             ),
             [],
         )
+
+    def test_skill_heading_anatomy(self) -> None:
+        partition = list(SEQUENTIAL_SKILLS + MULTI_MODE_SKILLS + CHECKLIST_SKILLS)
+        self.assertEqual(len(partition), len(ALL_SKILLS))
+        self.assertEqual(set(partition), set(ALL_SKILLS))
+        for name in ALL_SKILLS:
+            text = (REPO_ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+            headings = _markdown_headings(text)
+            h1s = [title for level, title in headings if level == 1]
+            h2s = [title for level, title in headings if level == 2]
+            self.assertTrue(h1s and h1s[0] == name, f"{name}: first H1 must be {name!r}")
+            self.assertTrue(h2s and h2s[-1] == "Done when", f"{name}: last H2 must be Done when")
+            for title in h2s:
+                self.assertIsNone(
+                    LEGACY_HEADING_PATTERN.match(title),
+                    f"{name}: legacy H2 heading {title!r}",
+                )
+            if name in SEQUENTIAL_SKILLS:
+                nums = [
+                    int(m.group(1))
+                    for title in h2s
+                    if (m := STEP_HEADING_PATTERN.match(title)) is not None
+                ]
+                self.assertGreaterEqual(len(nums), 2, name)
+                self.assertIn(nums[0], (0, 1), name)
+                self.assertEqual(nums, list(range(nums[0], nums[0] + len(nums))), name)
+            elif name in MULTI_MODE_SKILLS:
+                nums = [
+                    int(m.group(1))
+                    for title in h2s
+                    if (m := MODE_HEADING_PATTERN.match(title)) is not None
+                ]
+                self.assertGreaterEqual(len(nums), 2, name)
+                self.assertEqual(nums, list(range(1, len(nums) + 1)), name)
+            elif name in CHECKLIST_SKILLS:
+                for title in h2s:
+                    self.assertFalse(
+                        title.startswith(("Step ", "Mode ")),
+                        f"{name}: checklist skill should use thematic H2 headings, got {title!r}",
+                    )
 
 
 if __name__ == "__main__":

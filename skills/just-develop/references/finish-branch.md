@@ -2,13 +2,13 @@
 
 Closing gate for `just-develop`. No PR steps.
 
-## Step 1: Fresh verification
+## Step 1 — Fresh verification
 Run the full test and lint suite in this turn. Read the exact exit code and output.
 - **Green baseline:** exit `0` is required; on failure, stop and fix.
 - **Already failing before the change:** require zero new failures compared with the recorded earlier run, report the old ones, and never call a red suite green. With no record, rerun the old code safely or say the origin is unknown.
 - **No suite:** run each task's `Verify`, state that there are no automated tests, and give the user 1-3 manual checks to try.
 
-## Step 2: Review the actual diff
+## Step 2 — Review the actual diff
 Classify what really changed (baseline copies outside git), whatever the track said, Track 2 included:
 - No trigger: suite plus self-check.
 - Any `standard` trigger from `glossary.md`: `Call the Skill tool with "just-code-review"`. Skip if this exact diff was already reviewed.
@@ -16,7 +16,7 @@ Classify what really changed (baseline copies outside git), whatever the track s
 
 Record `Review: quick`, or `Review: standard because <trigger>`. Also fix any repo doc claim this change made false.
 
-## Step 3: One closing message
+## Step 3 — One closing message
 Send ONE message: what now works, how it was verified, anything not checked, and a question asking whether it behaves as expected, plus only the matching situation below. For non-developers say "saved" and "copy" in plain words; give developers the technical detail, including a `HEAD status:` line.
 
 Detect read-only with `git rev-parse --is-inside-work-tree`, `git rev-parse --verify -q HEAD`, `git rev-parse --git-dir`, `git rev-parse --git-common-dir`, and `git symbolic-ref --quiet HEAD`. Differing `--git-dir` and `--git-common-dir` means a linked worktree.
@@ -32,5 +32,5 @@ Detect read-only with `git rev-parse --is-inside-work-tree`, `git rev-parse --ve
 
 Wait for the user. Merge, `git init`, and every other consent-listed action run only on an explicit yes to that action; a bare "it works" is not that yes.
 
-## Step 4: Archive `.just/`
+## Step 4 — Archive `.just/`
 When the user confirms it works and `.just/<slug>/` exists, move it to `.just/archive/<YYYY-MM-DD>-<slug>/` (in git, first ensure the `info/exclude` entry). Never commit `.just/`.

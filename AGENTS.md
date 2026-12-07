@@ -26,6 +26,12 @@ Run all of these after every edit; each must exit `0`:
 - `python3 -X utf8 -I scripts/sync_version.py --check`
 - `ruff check . && ruff format --check .`
 
+## Skill structure
+Every `skills/<name>/SKILL.md` uses: frontmatter -> `# <name>` + 1-line purpose -> optional top-level rules/output/boundaries -> body in one of three shapes -> final `## Done when` section:
+- **Sequential procedures** (`just-aim-higher`, `just-debug`, `just-develop`, `just-handoff`, `just-research`, `just-rewind`, `just-setup`): `## Step <N> — <Action>` (em-dash `—`, consecutive integers starting at `0` or `1`; no `Phase`, `Step N:`, or bare `## 1.`).
+- **Multi-mode skills** (`just-ask`, `just-code-review`): `## Mode <N> — <Name>` (em-dash `—`, consecutive integers starting at `1`).
+- **Principles / checklists** (`just-code-design`, `just-tdd`, `just-ux-and-ui`): short imperative thematic `## <Topic>` headings (no bare `## 1.` numbering).
+
 ## Decisions
 Keep personal architectural decision notes locally under `.just/decisions/` with date, status,
 pros/cons, and source; never commit `.just/`.

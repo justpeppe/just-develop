@@ -9,16 +9,17 @@ Lean orchestrator. Locate what the change touches (delegate exploration per `ref
 
 **Talking to the user:** plain language at their level; run slices silently between stops. This rule covers chat only: plans and worker reports keep exact fields.
 
-## Step 0: Preflight (also when invoked directly)
+## Step 0 — Preflight (also when invoked directly)
 Load only what applies, one `Call the Skill tool with "<name>"` each, then return here. Skip anything already resolved; a clear request skips all four.
-- Outcome or a user decision unclear, or any part destructive, irreversible, or unspecified: `just-ask`. Do no part of the request until it returns; an empty or missing answer is not a yes.
+- Outcome or a user decision unclear, any part destructive, irreversible, or unspecified, or building something new from scratch without settled decisions: `just-ask`. Do no part of the request until it returns; an empty or missing answer is not a yes.
 - The change starts from broken behavior: `just-debug`.
 - Open design choice: `just-aim-higher`.
 - External API, spec, or version facts missing: `just-research`.
 
 If this is not a git working tree, or git fails, follow `references/non-git.md` before writing anything.
 
-## Step 1: Triage
+## Step 1 — Triage
+No existing files to follow (empty folder or greenfield project): always Track 3 (or Track 1 if asked for a throwaway spike), never Track 2.
 - **Track 1, Spike:** throwaway exploration (code or UI) in `.just/playground/<slug>/` or a `spike/<slug>` branch; outside git use only the playground folder. Skips `just-tdd` and `just-ux-and-ui`. End with a keep-vs-discard summary.
 - **Track 2, Direct:** clear change of at most 2 slices, reversible, with a *sound* in-repo precedent (judged, not merely present). Give a short chat plan. Proceed without an approval stop only when the request is explicit and the change is reversible and recoverable; stop for approval when scope is inferred, when editing existing files outside git without a baseline, or when uncommitted user changes overlap. Then run Step 3's slice skills and finish with `references/finish-branch.md`, which reviews the actual diff.
 - **Track 3, Guided Plan:** 3+ slices, a novel approach (including new work with no sound precedent, such as an empty folder), or a cross-module refactor. Define E2E verifiability and boundaries, then write `.just/<slug>/plan.md`. Add `.just/<slug>/tasks/<NN>-<slug>.md` only for 5+ tasks; max 8 tasks per plan, chain larger work. Each task declares `[ ]`, `Depends on`, `Review: quick | standard`, `Reversible: yes | no`, and `Verify: <real command>`. `standard` is mandatory for data/migrations, security, shared state, external I/O, or changes that weaken or delete existing tests; new TDD tests alone do not trigger it.
@@ -26,7 +27,7 @@ If this is not a git working tree, or git fails, follow `references/non-git.md` 
 
 Inside a git repo, before the first write inside `.just/`, ensure `.just/` appears once in the file printed by `git rev-parse --git-path info/exclude`. Never commit `.just/`; never edit `.gitignore`.
 
-## Step 2: Cold Plan Review / Goldfish gate (Tracks 3 and 4)
+## Step 2 — Cold Plan Review / Goldfish gate (Tracks 3 and 4)
 Draft the plan with zero implementation code, then run the fresh-context review in `references/goldfish-review.md`.
 
 **Hard stop after the gate.** Present, in plain language: what will be built; 1-3 `input -> result` examples (once approved they are the `just-tdd` Source of truth); irreversible risks; known gaps. Wait for approval. `ok` may accept ordinary defaults, never deleting data or files, spending money, publishing or sending, an irreversible Contract step, or discarding changes: name each and get an explicit yes.
@@ -34,7 +35,7 @@ Draft the plan with zero implementation code, then run the fresh-context review 
 ## Git consent
 Plan approval authorizes a working branch and task-scoped local commits: `git add` only the task's declared files, never sweeping in the user's uncommitted work. A Track 2 change that skipped the approval stop stays uncommitted: offer the commit in the closing message. Each of these needs its own explicit confirmation: `git init`, merge, push, branch or worktree deletion, history rewrite, discard.
 
-## Step 3: Execute and close
+## Step 3 — Execute and close
 Start every subagent with a fresh context window; pass only an isolated task block and exact file paths.
 - Dispatch per `references/delegation.md`: one slice worker per task with task block, exact file paths, and verify command. It returns changed files, `commit: <short-sha>`, exact verify output, and open questions. Declare each worker's model tier. Calls to tools only the coordinator can reach (MCP, browser, approvals) stay here.
 - Run sequentially by default; shared resources (build dir, IDE, ports, databases) are always serial. Parallelize only per `references/worktree-parallel.md`.

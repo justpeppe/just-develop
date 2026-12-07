@@ -49,6 +49,9 @@ at 12 skills. Routing, review triggers, and stop behavior change.
 - **Debug, TDD, and UI** checks: delegated triage, a clear rule for the fresh test author, approved
   examples as source of truth, a desktop and non-web path, and target size and undo checks.
 - **File-size rule**: new files stay within `20,000 B`; large legacy files are not split unasked.
+- **Skill anatomy & greenfield guard**: standardized the three skill shapes (`Step N —`, `Mode N —`,
+  thematic checklists) with a `## Done when` footer across all 12 skills, and hardened
+  `just-develop` Step 0 and Step 1 so empty or greenfield work never skips to a direct Track 2 edit.
 - **Docs**: two-level `README.md` opening; `docs/portability.md` covers non-git folders, a personal
   profile layer, manual dry runs, and a warning against installing the skills twice for Google
   Antigravity.

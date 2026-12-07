@@ -8,7 +8,7 @@ description: "Use when designing or checking production UI: screens, forms, layo
 Use for production UI only. Throwaway UI spikes belong to `just-develop` Track 1 and skip this
 skill's QA.
 
-## 1. Ground in the existing design system
+## Ground in the existing design system
 
 - Read `DESIGN.md`, design tokens, the component library, and the closest existing screen before
   proposing anything.
@@ -16,7 +16,7 @@ skill's QA.
   reason the existing one cannot serve.
 - Match the product's voice in labels, empty states, and errors.
 
-## 2. Enforce the 4 UI states
+## Enforce the 4 UI states
 
 Every screen, form, and data view must define:
 
@@ -29,7 +29,7 @@ Every screen, form, and data view must define:
 
 Also cover disabled, focused, and destructive-confirmation states for interactive controls.
 
-## 3. Respect latency thresholds
+## Respect latency thresholds
 
 - `<= 0.1s`: no indicator; respond instantly.
 - `0.1s – 1s`: local visual feedback such as a pressed state or inline spinner.
@@ -38,7 +38,7 @@ Also cover disabled, focused, and destructive-confirmation states for interactiv
 
 Never block the whole page for one slow region. Never fake progress.
 
-## 4. Accessibility and keyboard
+## Accessibility and keyboard
 
 - Give touch and click targets a comfortable size, at least 24x24 CSS px or the platform equivalent.
 - Offer undo or cancel as the way out, and keep destructive actions visibly apart from common ones.
@@ -50,7 +50,7 @@ Never block the whole page for one slow region. Never fake progress.
   boundaries.
 - Respect reduced motion and do not encode meaning by color alone.
 
-## 5. Verify live in a browser
+## Verify live in a browser
 
 - Open the real app in a browser and exercise the actual flow: layout at target widths, every
   clicked path, form validation, and the 4 states.
