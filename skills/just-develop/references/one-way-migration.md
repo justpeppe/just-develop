@@ -13,4 +13,5 @@ Plan each phase as its own slice with its own `Verify:` command.
 - Mark Expand and Migrate `Reversible: yes` when truly undoable; mark Contract `Reversible: no`.
 - Every `Reversible: no` task is `Review: standard` and gets a `Worst-Case Check` review from `just-code-review`.
 - Rehearse on a copy or fixture before touching real data.
+- Before Migrate touches real data, get a fresh read-only check (backup restorable, counts or checksums recorded, target correct) from a clean-context reviewer or, failing that, state it was not independent.
 - Never combine phases in one commit.

@@ -9,18 +9,16 @@ Close open decisions before any build work, or explain a stuck git state.
 
 ## Gather facts first
 Start every subagent with a fresh context window; pass only an isolated task block and exact file paths.
-Inside a repository, dispatch a Fast read-only subagent (or inspect directly if no subagent tool exists) to collect facts before asking. Skip lookup when no repository exists.
+When the folder has project files (git or not), collect facts before asking: a Fast read-only subagent for more than 5 files, otherwise look directly. Skip the lookup only when there are no project files.
 
 ## Resolve Decision Blockers
-1. Identify the 1-3 open decisions that actually change architecture, scope, or observable behavior. Defer minor details that have safe defaults.
-2. Present each blocker cleanly without decorative icons:
-   - `Decision 1 — <topic>`
-   - `Default: <option phrased so "ok" accepts it>`
-   - `Alternatives: <1-2 short options with trade-offs>`
-3. Ask in tight rounds until no blocker remains. On risk, irreversible effects, or user confusion, switch to full plain prose in the user's language with one concrete example.
+1. Identify the 1-3 open decisions that actually change scope, cost, risk, or observable behavior. Defer minor details that have safe defaults.
+2. Ask them all in one message, like a colleague would: for each, what it changes in everyday terms, a safe default phrased so "ok" accepts it, and 1-2 short alternatives with their trade-off. No decorative icons or internal jargon.
+3. Never let "ok" default into deleting data or files, spending money, publishing or sending, an irreversible step, or discarding changes: ask for an explicit yes naming it.
+4. Ask another round only if a real blocker remains. On confusion, use full plain prose with one concrete example.
 
 ## Git first-aid (read-only)
-When git is stuck, run `git status -sb`, `git log --oneline --graph -n 8`, and `git reflog -n 8`. Explain the state plainly and give safe copy-paste commands for the user to run. Never run history-rewriting or branch-mutating commands yourself.
+First run `git rev-parse --is-inside-work-tree`; if this is not a git folder, say so plainly and stop the git checks. When git is stuck, run `git status -sb`, `git log --oneline --graph -n 8`, and `git reflog -n 8`. Explain the state in plain words and give safe copy-paste commands for the user to run. Never run history-rewriting or branch-mutating commands yourself.
 
 ## Done when
-All decision blockers are closed. Then call the next Auto skill with `Call the Skill tool with "<name>"` (one skill per call), or tell the user to run `/just-setup`, `/just-rewind`, or `/just-handoff` when one of those fits.
+All decision blockers are closed. If `just-develop` called this skill, return to it instead of calling it again. Otherwise call the next Auto skill with `Call the Skill tool with "<name>"` (one skill per call), or tell the user to run `/just-setup`, `/just-rewind`, or `/just-handoff` when one of those fits.
