@@ -1,6 +1,6 @@
 ---
 name: just-debug
-description: "Use when diagnosing a bug, failing test, flaky CI failure, regression, or slowdown."
+description: "Use when something is broken or stopped working: error, crash, wrong output, failing or flaky test, regression, slowdown."
 ---
 
 # just-debug

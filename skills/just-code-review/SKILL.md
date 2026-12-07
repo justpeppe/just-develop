@@ -1,6 +1,6 @@
 ---
 name: just-code-review
-description: "Use when reviewing a diff, auditing codebase health, or listing TODO debt; session audits use /just-rewind."
+description: "Use when asked whether code or a diff is clean, safe or ready, to review or audit it, or list TODO debt; session audits use /just-rewind."
 ---
 
 # just-code-review

@@ -1,6 +1,6 @@
 ---
 name: just-ask
-description: "Use when a goal lacks a concrete outcome, has open user decisions, or git is stuck."
+description: "Use when a request is vague or leaves user decisions open (make me an app, improve this), or git is stuck."
 ---
 
 # just-ask

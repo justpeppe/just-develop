@@ -1,6 +1,6 @@
 ---
 name: just-aim-higher
-description: "Use when comparing 2-3 options by analysis for an architecture, algorithm, storage, or library decision."
+description: "Use when the user weighs choices (X or Y, is it worth it) in architecture, algorithm, storage, library, tool or approach."
 ---
 
 # just-aim-higher

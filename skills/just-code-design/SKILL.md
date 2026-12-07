@@ -1,6 +1,6 @@
 ---
 name: just-code-design
-description: "Use when shaping module boundaries, public interfaces, or splitting oversized or multi-responsibility files."
+description: "Use when shaping module boundaries or public interfaces, naming new units, or splitting oversized or mixed-purpose files."
 ---
 
 # just-code-design

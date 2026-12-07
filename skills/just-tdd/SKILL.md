@@ -1,6 +1,6 @@
 ---
 name: just-tdd
-description: "Use when implementing a logic slice inside just-develop or just-debug, or when asked for TDD or regression tests."
+description: "Use when implementing a logic slice inside just-develop or just-debug, or when asked for tests or TDD."
 ---
 
 # just-tdd

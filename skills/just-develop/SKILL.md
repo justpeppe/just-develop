@@ -1,6 +1,6 @@
 ---
 name: just-develop
-description: "Use when planning or building a feature, refactor, multi-step change, or throwaway spike (including UI spikes)."
+description: "Use when asked to build, add, change, extend or refactor beyond a tiny edit, repeat a feature elsewhere, plan, or spike (including UI spikes)."
 ---
 
 # just-develop

@@ -1,6 +1,6 @@
 ---
 name: just-ux-and-ui
-description: "Use when verifying or designing production UI screens, forms, accessibility, or live browser flows."
+description: "Use when designing or checking production UI: screens, forms, layout, accessibility, browser flows or desktop windows."
 ---
 
 # just-ux-and-ui

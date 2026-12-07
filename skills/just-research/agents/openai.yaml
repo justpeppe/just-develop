@@ -1,3 +1,3 @@
 interface:
   display_name: "Just Research"
-  short_description: "Primary-source lookup for unfamiliar APIs and specs"
+  short_description: "Current primary-source facts for APIs, releases and specs"
