@@ -11,6 +11,15 @@ verified failure is a guess, even when tests pass.
 Read `references/root-cause-and-loops.md` for Repro Gate checks, minimization, temporary logging,
 and the 3-attempt stop contract.
 
+## Delegation and chat
+
+When failure output exceeds about 50 lines or several hypotheses are in play, give reproduction and
+triage to one fresh-context worker (exact command, input, environment, file paths). It returns the
+command, exit code, at most 10 failure lines, and the minimized input. Choosing the hypothesis stays
+here. Without subagents, do it inline and add `Delegation: inline (<reason>)`.
+
+Tell the user plainly what broke, why, and what was changed; keep traces and loop output out of chat.
+
 ## Step 1 — Repro Gate: build a deterministic failing command
 
 - Find one deterministic command that fails now and will pass only when the bug is fixed.
@@ -27,7 +36,8 @@ and the 3-attempt stop contract.
 - Write 3–5 hypotheses, each with the observation that would confirm or refute it.
 - Read the failing code and its call sites before proposing a change.
 - If needed, add temporary diagnostic logging only at module boundaries to inspect values, branches,
-  or timings; track every touched file and line, and never log secrets or full records.
+  or timings; mark each with one unique string, track every touched file and symbol, and never log
+  secrets or full records.
 
 ## Step 3 — Regression test and minimal fix
 
@@ -43,6 +53,7 @@ and the 3-attempt stop contract.
 ## Step 4 — Remove temporary logs and re-verify
 
 - Inspect `git diff` across every touched file and remove every temporary diagnostic log you added.
+  Outside git, walk the tracked file and symbol list and search for the marker string.
 - Re-run the repro command, the regression test, and the surrounding suite from a clean state.
 - Confirm the original failure mode is gone and no new failure appeared anywhere else.
 
@@ -55,5 +66,5 @@ and the 3-attempt stop contract.
 ## Done when
 
 - Root cause is proved by a deterministic failing repro and a passing regression test.
-- `git diff` confirms zero temporary diagnostic logs remain anywhere in the repository.
+- `git diff` (outside git, a marker search) confirms zero temporary diagnostic logs remain.
 - The branch suite passes with the exact verify command recorded.

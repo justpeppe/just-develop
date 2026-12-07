@@ -40,6 +40,9 @@ Never block the whole page for one slow region. Never fake progress.
 
 ## 4. Accessibility and keyboard
 
+- Give touch and click targets a comfortable size, at least 24x24 CSS px or the platform equivalent.
+- Offer undo or cancel as the way out, and keep destructive actions visibly apart from common ones.
+
 - Every interactive element is reachable and operable by keyboard, in a logical order.
 - Visible focus rings; no focus traps; Escape closes overlays; focus returns to the trigger.
 - Forms use real labels, associated errors, and `aria-live` for async status.
@@ -56,8 +59,14 @@ Never block the whole page for one slow region. Never fake progress.
 - If no browser or runtime is available, state `Not checked: live browser unavailable` and list
   exactly what remains unverified. Never claim a live pass without running it.
 
+**Non-web and desktop UI:** run the app, capture each state (screenshot, or numbered manual steps
+for the user), and inspect the runtime log for errors. What was not run goes under `Not checked`.
+
+Report problems seen in UI you did not touch in one separate line; do not fix them unasked.
+
 ## Done when
 
 - All 4 states exist for every new or changed view.
 - Keyboard, focus, labels, and WCAG 2.2 AA contrast pass.
-- The live browser flow ran with 0 console and network errors, or the `Not checked` line is present.
+- The live browser flow ran with 0 console and network errors (non-web: the app ran with a clean
+  runtime log), or the `Not checked` line is present.
