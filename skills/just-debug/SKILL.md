@@ -13,10 +13,12 @@ and the 3-attempt stop contract.
 
 ## Delegation and chat
 
-When failure output exceeds about 50 lines or several hypotheses are in play, give reproduction and
-triage to one fresh-context worker (exact command, input, environment, file paths). It returns the
-command, exit code, at most 10 failure lines, and the minimized input. Choosing the hypothesis stays
-here. Without subagents, do it inline and add `Delegation: inline (<reason>)`.
+By default, give reproduction and triage to one fresh-context worker (exact command, input,
+environment, file paths): running a failing test suite, a noisy build, or checking more than one
+hypothesis. Run inline only one trivial command with short output. The worker returns the
+named-field digest in `just-develop` `references/delegation.md`, plus the minimized input; its
+`Failure:` field holds the failing assertion or error line, never the whole log. Choosing the
+hypothesis stays here. Without subagents, do it inline and add `Delegation: inline (<reason>)`.
 
 Tell the user plainly what broke, why, and what was changed; keep traces and loop output out of chat.
 
@@ -68,3 +70,4 @@ Tell the user plainly what broke, why, and what was changed; keep traces and loo
 - Root cause is proved by a deterministic failing repro and a passing regression test.
 - `git diff` (outside git, a marker search) confirms zero temporary diagnostic logs remain.
 - The branch suite passes with the exact verify command recorded.
+- If `just-develop` called this skill, return to it instead of calling it again.

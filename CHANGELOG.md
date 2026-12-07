@@ -14,7 +14,8 @@ at 12 skills. Routing, review triggers, and stop behavior change.
 
 - **Step 0 Preflight** in `just-develop`, also on direct invocation: it loads `just-ask`,
   `just-debug`, `just-aim-higher`, or `just-research` only when needed.
-- **Thin-coordinator delegation**: thresholds, a capped worker report, one spot-check, and an honest
+- **Thin-coordinator delegation** by task shape (exploration, caller tracing, test suites, noisy
+  builds, multi-hypothesis triage), a named-field worker digest, one spot-check, and an honest
   `Delegation: inline (<reason>)` fallback on hosts without subagents.
 - **Work without git or tests**: baseline copies before edits, new-file lists, unborn `HEAD`
   handling, a ratchet for already-failing suites, and manual checks when no suite exists.
@@ -31,7 +32,10 @@ at 12 skills. Routing, review triggers, and stop behavior change.
 
 - **Router**: matches the user's language and level, keeps exploratory questions from changing files,
   limits work to what was asked, leaves private env and key files unread, and sends news, releases,
-  versions, APIs, and specs to `just-research`.
+  versions, APIs, and specs to `just-research`. Only zero-behavior edits (typos, wording, comments,
+  formatting) skip skills; new code or files, behavior changes, and deletions call a skill before
+  any write. When any part of a request is destructive, irreversible, or unspecified, it asks before
+  touching any file, and an empty or missing answer is never taken as a yes.
 - **Auto descriptions** rewritten so everyday wording reaches the right skill.
 - **`just-research`**: dated primary sources, chat-only answers to casual questions, and an
   `Act now | Plan | Nothing` verdict when asked whether action is needed.
@@ -40,8 +44,8 @@ at 12 skills. Routing, review triggers, and stop behavior change.
   Parallel worktrees no longer ask for consent; without native isolation, work runs sequentially.
   Irreversible actions still need an explicit yes.
 - **Review**: the actual diff is classified at finish, `standard` no longer fires for new tests alone,
-  small diffs get one cold pass, and findings use verified code pointers instead of a forced
-  `path:line`.
+  localized diffs with no risk trigger get one cold pass and cross-module or risky diffs two, and
+  findings use verified code pointers instead of a forced `path:line`.
 - **Debug, TDD, and UI** checks: delegated triage, a clear rule for the fresh test author, approved
   examples as source of truth, a desktop and non-web path, and target size and undo checks.
 - **File-size rule**: new files stay within `20,000 B`; large legacy files are not split unasked.

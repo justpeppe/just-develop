@@ -37,9 +37,11 @@ Use when the user asks to review committed branch changes or uncommitted working
      base against the default branch if no base is given and state it).
    - For uncommitted work, run `git diff HEAD` plus `git status --porcelain` so staged, unstaged,
      and untracked files are all included.
-2. Spawn cold reviewers (`fork_turns: "none"` on Codex): one covering both passes when the diff
-   adds at most 20 lines and has no `Reversible: no` or security-sensitive change, otherwise 2 in
-   parallel. Without subagents, run the passes here and add `Delegation: inline (<reason>)`.
+2. Spawn cold reviewers (`fork_turns: "none"` on Codex). Use 1 reviewer covering both passes only
+   when the diff stays inside one module or area and hits no risk trigger. Use 2 in parallel when
+   it crosses a module boundary or hits any risk trigger: `Reversible: no`, security, data or
+   migrations, shared state, external I/O, or weakened or deleted tests. Without subagents, run the
+   passes here and add `Delegation: inline (<reason>)`.
    - **Pass 1 — Code, Callers & Safety:** modified files plus call sites, real load, trust
      boundaries, error paths, and structural smells; cites `just-code-design` rather than
      restating its rules.

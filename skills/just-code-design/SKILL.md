@@ -31,7 +31,7 @@ If the origin fix is larger than the task, say so in one line and wait for appro
 
 ## One responsibility and file size
 - A module's job can be described without "and". Split by domain, never by line count.
-- New files stay `<= 20,000 B`. Do not push an under-cap file over it. Do not materially grow a legacy file already over it: propose an extraction, report the debt, and never split it unasked.
+- New files stay `<= 20,000 B`. Do not push an under-cap file over it. Do not materially grow (by more than 1,000 B in one change) a legacy file already over it: propose an extraction, report the debt, and never split it unasked.
 - Preserve each existing file's encoding, BOM, and line endings.
 
 ## Simplification Gate (before each commit)

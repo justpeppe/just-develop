@@ -1,23 +1,37 @@
 # Delegation: thin coordinator
 
-Delegate work whose output is a digest; keep work whose output is a decision. Thresholds follow reading volume, not task count. Delegation protects the main chat's focus; it is not free and total tokens can rise.
+Delegate work whose output is a digest; keep work whose output is a decision. Delegate by task shape, not by counting files or lines. Delegation protects the main chat's focus; it is not free and total tokens can rise.
 
 ## Delegate when any is true
-- Discovery needs reading more than 5 files, or an unfamiliar subsystem.
+- Read-only exploration: searching an unfamiliar area, tracing callers or data flow, or finding where something lives.
 - External facts need primary-source research.
-- Debug output exceeds about 50 lines, or more than one hypothesis is in play.
+- Debugging: running a failing test suite or a noisy build, or triaging more than one hypothesis.
 - A slice has its own file set and exact verify command, and the coordinator has not already read those files.
 - A cold plan or diff review is due.
 
 ## Keep in the coordinator
-- Edits of at most 3 files with nothing to explore, and single-file questions.
+- Reading a file the user or the plan already names, and questions about that file.
+- Zero-behavior edits (typos, wording, comments, formatting) to named files.
+- One trivial command with short output (a version check, `git status`).
 - Decisions, trade-offs, and approvals.
 - Tools only the coordinator can reach (MCP servers, browser sessions, permission prompts).
 - Serial builds and anything holding a shared resource (build dir, IDE, port, database).
 
 ## Dispatch and return
 - State the model tier (Fast, Execution, Strong); an unset tier may inherit the most expensive one.
-- The worker returns at most 20 lines, no preamble: changed files, `commit: <short-sha>`, exact verify command and exit code (failure tail if red), up to 5 facts with code pointers or URLs, up to 3 open questions with the default it would take.
+- The worker returns only this digest, with no preamble or narrative prose; write `none` for an empty field:
+
+  ```text
+  Files: <changed or inspected paths>
+  Result: commit: <short-sha> | done (outside git) | read-only
+  Verify: <exact command> -> exit <code>
+  Failure: <the failing assertion or error line and its location, if red>
+  Facts:
+  - <fact> (<code pointer or URL>)
+  Questions:
+  - <open question> (default: <what it would do>)
+  ```
+
 - Spot-check one claim per worker against the real file before relying on it.
 
 ## Fallback ladder
