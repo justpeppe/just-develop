@@ -1,27 +1,38 @@
 ---
 name: just-setup
 disable-model-invocation: true
-description: "Inspect repo automations read-only and optionally apply local .just/ exclusions or additive docs (/just-setup)."
+description: "Audit repo automations read-only, optionally research gaps and apply local hygiene or a file-size check (/just-setup)."
 ---
 
 # just-setup
 
 Run ONLY when explicitly requested by the user; do not auto-invoke.
 
-Two phases. Phase 1 is always read-only and is the default. Phase 2 runs only after the user
-confirms each action one at a time.
+Phase 1 is always read-only and is the default. Phase 1.5 (web research) and Phase 2 (local
+changes) run only after the user confirms, Phase 2 one action at a time.
 
 ## Phase 1 — Cross-Client Readiness Audit (read-only)
 
-Inspect, without modifying anything:
+Inspect, without modifying anything. First run `git rev-parse --is-inside-work-tree`; outside git,
+audit the folder anyway, say so, and skip git-only items. Report other git errors as they are.
 
 - Stack and manifests: `package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod`, lockfiles.
 - Test, lint, format, type-check, and build commands, plus CI workflows under `.github/workflows/`.
 - Agent entrypoints and configs: `AGENTS.md`, `CLAUDE.md`, `.claude/`, `.codex/`, `.agents/`,
-  `.antigravity-plugin/`, `gemini-extension.json`, `.mcp.json`, and user-pointed files in `<home-dir>`.
+  `.antigravity-plugin/`, `gemini-extension.json`, `.mcp.json`.
+- In `<home-dir>`, only files the user points at, and only existence and size; read contents after
+  explicit consent. Never read private env or key files.
 - `.just/`, `docs/`, scripts, and Makefiles that encode project workflow.
 
-Print a short repo profile and **at most 6 recommendations total** across these five areas (skip any
+Also check:
+
+- Rules written only as prose with no deterministic check (for example a commit format with no
+  `commit-msg` hook or CI step).
+- Doc claims: confirm on disk that documented paths exist and commands are defined.
+- A `CLAUDE.md` beside `AGENTS.md` that does not import `@AGENTS.md`: Claude Code may never load it.
+
+Open with a short summary in the user's words (what is healthy, what to fix first) and one line
+`Checked: YYYY-MM-DD`. Then print a short repo profile and **at most 6 recommendations total** across these five areas (skip any
 area with nothing concrete to improve; never pad to reach 6):
 
 | Area | What to evaluate |
@@ -34,20 +45,40 @@ area with nothing concrete to improve; never pad to reach 6):
 
 Each recommendation must include:
 
-- **Observed signal:** `path:line` or exact command output.
+- **Observed signal:** a code pointer (file plus key, heading, or line) or exact command output.
 - **Why:** the friction it removes, in one sentence.
 - **Impact:** `High` or `Medium`.
 - **Portable action + client mapping:** what to change, plus equivalents across Claude Code,
   Codex, Antigravity, Gemini CLI / Qwen Code, and `npx skills` when they differ.
-- **Verified:** `YYYY-MM-DD` for directly inspected signals, `unverified` for inferred items.
+- Mark inferred items `unverified`; the date line covers directly inspected ones.
 
 End Phase 1 with the explicit sentence: **No files were modified.** Offer Phase 2 only if the user
-asks to apply local hygiene. Never write a hook, linter, MCP config, or CI workflow automatically.
+asks to apply local hygiene. Never write a hook, linter, MCP config, or CI workflow automatically;
+the only hook this skill writes is the one the user confirms in Action 3.
 
-## Phase 2 — Strict opt-in apply (two safe actions)
+## Phase 1.5 — Bounded Standards Research (gap-triggered, optional)
 
-Ask for confirmation before each action. If the user declines one action, continue with the other
-only if they confirm it.
+Step 0, local only: mark each target `present`, `missing`, or `conflicting`, noting actual versions:
+
+1. Linter, formatter, type checker.
+2. Test runner.
+3. Framework and language idioms for the version in use.
+4. Agent instructions.
+5. Enforcement hooks and CI.
+
+If nothing is `missing` or `conflicting`, skip this phase. Otherwise name the gaps and ask once. On
+yes, `Call the Skill tool with "just-research"` (or research inline) for those targets only, answering
+in chat. Budget: at most 5 targets, 2 primary sources per target, 10 fetches total, one pass, each
+claim anchored to a version and date. Leftover gaps are reported, not chased.
+
+Turn each finding into the first of these that works: (1) config of a tool the repo already has; (2) a
+test, hook, or CI command; (3) a one-line pointer in `## Agent conventions`; (4) nothing. Never paste a
+style guide. The total stays at most 6 recommendations.
+
+## Phase 2 — Strict opt-in apply (three actions)
+
+Ask for confirmation before each action. Declining one does not confirm or cancel another. Outside
+git, Actions 1 and 3 do not apply.
 
 ### Action 1 — local `.just/` exclusion
 
@@ -79,13 +110,25 @@ only if they confirm it.
 3. If the markers already exist, replace only the content between them. If a plain
    `## Agent conventions` heading exists without markers, wrap that section rather than duplicating
    it.
-4. Keep the block short: run commands, verification expectations, and local-state rules. Link to
+4. Keep the block short: run commands, verification expectations, local-state rules, and which MCP
+   servers subagents can reach (or that only the main chat can; `unverified` if not tested). Link to
    existing docs by relative path instead of copying them.
-5. After writing, run `git diff --stat` and confirm only the confirmed instruction file changed.
+5. After writing, run `git diff --stat` (outside git, reread the file) and confirm only the confirmed
+   instruction file changed.
+
+### Action 3 — local file-size ratchet (`20,000 B`)
+
+Never preselected silently, never a `PreToolUse` hook. Explain in plain words: commits in this clone
+are refused when a file newly exceeds 20,000 B or an already-large one grows over 1,000 B at once.
+On yes, follow `references/size-ratchet.md` exactly. It never overwrites an existing hook or hook
+manager and writes nothing tracked.
 
 ## Done when
 
 - Phase 1 reported verified signals and at most 6 recommendations, and stated that no files changed.
+- If Phase 1.5 ran, it stayed within budget and only targeted gaps.
 - If Action 1 ran, `.just/` appears once in `git rev-parse --git-path info/exclude`.
 - If Action 2 ran, `git diff --stat` shows only the confirmed instruction file and the block is
   idempotent on a second run.
+- If Action 3 ran, the script and one marked shim exist and a test run was reported, or the reason it
+  was skipped was stated.

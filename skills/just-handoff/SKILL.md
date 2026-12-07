@@ -27,6 +27,8 @@ Fallbacks when the launcher is unavailable: `$TMPDIR` then `/tmp` on Unix and ma
 - Current timestamp in `YYYY-MM-DD HH:MM`.
 - Active branch, or the detached `HEAD` SHA when `git symbolic-ref --quiet HEAD` fails.
 - `git status -sb` summary: modified, staged, untracked, ahead/behind.
+- Outside git (`git rev-parse --is-inside-work-tree` says it is not a repository): write
+  `Branch: none (non-git folder)`, and list changed and new files as the status.
 - Goal, completed items, open blockers, and the next concrete action.
 - Suggested next skill and a copy-paste starter prompt.
 
@@ -42,10 +44,10 @@ Use this structure:
 # Handoff — <goal>
 
 - Timestamp: <YYYY-MM-DD HH:MM>
-- Branch: <branch> | detached HEAD <short-sha>
-- Status: <git status -sb summary>
+- Branch: <branch> | detached HEAD <short-sha> | none (non-git folder)
+- Status: <git status -sb summary, or changed files outside git>
 
-Re-verify `git status -sb` and test outputs before acting.
+Re-verify the file state (`git status -sb` in git) and test outputs before acting.
 
 ## Goal
 <one paragraph>
@@ -57,7 +59,7 @@ Re-verify `git status -sb` and test outputs before acting.
 - <blocker and what is needed>
 
 ## Context pointers
-- `<path>:<lines>` — <why it matters>
+- `<path>` — <symbol, heading, or lines>: <why it matters>
 
 ## Next step
 <one concrete action>
@@ -77,7 +79,8 @@ Before writing to `<temp>/handoff-<YYYY-MM-DD>-<HHMM>-<slug>.md`, redact every s
   passwords, cookies, and connection strings with credentials.
 - Replace machine home prefixes with `<home-dir>`; never leave an absolute `/Users/...`,
   `/home/...`, or Windows `C:\Users\...` path in the text.
-- Keep pointers repo-relative, in `path:lines` form. Never paste whole files or long log dumps.
+- Keep pointers repo-relative: file plus symbol or heading, with lines where that is not enough.
+  Verify each exists. Never paste whole files or long log dumps.
 - Remove personal names, email addresses, and local-only configuration values.
 - If a fact cannot be stated without a secret, describe where it lives instead of copying it.
 
