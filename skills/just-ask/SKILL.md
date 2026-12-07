@@ -9,7 +9,9 @@ Close open decisions before any build work, or explain a stuck git state.
 
 ## Gather facts first
 Start every subagent with a fresh context window; pass only an isolated task block and exact file paths.
-When the folder has project files (git or not), collect facts before asking: a Fast read-only subagent for more than 5 files, otherwise look directly. Skip the lookup only when there are no project files.
+When the folder has project files (git or not), collect facts before asking. Read a file directly only when the user names it or you already know it is the target; otherwise give the search to a Fast read-only subagent that returns the named-field digest in `just-develop` `references/delegation.md`. Skip the lookup only when there are no project files.
+
+Change no file in this skill. When any part of the request is destructive, irreversible, or unspecified, ask about it before any part is done; an empty or missing answer is not a yes, so stop and wait.
 
 ## Resolve Decision Blockers
 1. Identify the 1-3 open decisions that actually change scope, cost, risk, or observable behavior. Defer minor details that have safe defaults.

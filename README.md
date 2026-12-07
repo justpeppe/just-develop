@@ -102,7 +102,7 @@ Works across Cursor, OpenCode, Windsurf, Amp, and other `agentskills.io`-compati
 
 ### 9 Auto Skills (Model-Invoked)
 
-You do not need slash commands for these — the router selects the right skill automatically from your request (while answering plain conceptual Q&A and tiny `<= 3`-file mechanical edits directly).
+You do not need slash commands for these — the router selects the right skill automatically from your request (it answers plain conceptual questions and makes zero-behavior edits such as typos, wording, comments, or formatting directly; any new code or file, behavior change, or deletion goes through a skill first, and it asks before touching files when any part of a request is destructive, irreversible, or unclear).
 
 | Skill | When it activates |
 |---|---|
