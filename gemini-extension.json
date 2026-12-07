@@ -1,6 +1,6 @@
 {
   "name": "just-develop",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Cross-agent engineering workflow: ask, research, plan, build, test, debug, review, and finish locally.",
   "contextFileName": "rules/AGENTS.md"
 }
