@@ -8,9 +8,29 @@
 
 # just-develop
 
-A lightweight, cross-agent engineering workflow built around **9 Auto skills**, **3 Manual skills**, and one compact router (`rules/AGENTS.md`).
+Tell your coding agent what you want in your own words. `just-develop` helps it work the way a careful senior engineer would.
 
-`just-develop` resolves open decision blockers before coding, compares architectural options by analysis, audits plans through the Cold Plan Review (Goldfish gate), enforces contract-first TDD and root-cause debugging, and finishes branches cleanly on your local machine — without hidden `PreToolUse` blocking hooks or noisy `.just/` commits.
+- No commands to memorize for everyday work: just describe the goal.
+- It asks only when a choice is really yours, or a step cannot be undone.
+- It explains in plain language, at your level.
+- Before bigger work it shows what you will get, with examples, and waits for your yes.
+- It checks its own work and says honestly what it did not check.
+- It does what you asked, and only mentions other improvements.
+- It works with or without git, and with or without automated tests.
+- Its working notes stay on your computer.
+
+**Example: a weekly meal planner, starting from an empty folder**
+
+1. **You:** "Make me a small app to plan this week's dinners."
+2. **It asks, once:** "Should it run in your browser and remember the week on this computer? Say ok, or tell me otherwise." It also offers to keep a history so changes can be undone.
+3. **It shows the plan:** "Add *pasta* to Monday -> Monday shows pasta. Close and reopen -> still there." You say ok.
+4. **It builds and reports:** what works, how it was checked, what was not checked, and what to try yourself.
+
+*Illustration of the intended flow; exact wording and questions vary by agent.*
+
+### Under the hood (for developers)
+
+**9 Auto skills**, **3 Manual skills**, and one compact router (`rules/AGENTS.md`). The workflow resolves decision blockers, compares options by analysis, runs a Cold Plan Review (Goldfish gate), delegates heavy reading to fresh-context workers when the host has them, applies contract-first TDD and root-cause debugging, reviews the actual diff, and finishes locally, without default blocking hooks or `.just/` commits.
 
 ---
 
@@ -87,13 +107,13 @@ You do not need slash commands for these — the router selects the right skill 
 | Skill | When it activates |
 |---|---|
 | `just-ask` | Resolves concrete decision blockers before coding or gives read-only git first-aid. |
-| `just-research` | Inspects unfamiliar external APIs, standards, or specs using primary sources only. |
+| `just-research` | Checks news, releases, APIs, and specs against dated primary sources, and says whether you need to act. |
 | `just-aim-higher` | Builds a Prior-Art Matrix and stops for approval across 2–3 architectural options. |
 | `just-develop` | Triages spikes, direct edits, guided plans (Cold Plan Review / Goldfish gate), migrations, and local finish. |
-| `just-code-design` | Enforces 4 minimal-change design principles, 2+ caller boundaries, `<= 20,000 B` caps, and `TODO:` tradeoffs. |
+| `just-code-design` | Judges the existing pattern first, blocks symptom patches, ratchets files at `20,000 B`, and marks `TODO:` tradeoffs. |
 | `just-tdd` | Drives Fail -> Pass -> Clean tests from a pre-code Behavior Contract and independent Source of truth. |
 | `just-debug` | Proves root cause with a Repro Gate and clean temporary boundary logs before fixing. |
-| `just-code-review` | Runs 2 cold diff review passes (with Worst-Case Check) and repo `TODO / FIXME / HACK` audits. |
+| `just-code-review` | Leads with a plain summary; 1-2 cold diff passes (with Worst-Case Check) and repo `TODO / FIXME / HACK` audits. |
 | `just-ux-and-ui` | Audits production UI states, WCAG 2.2 AA contrast, keyboard navigation, and live flows. |
 
 ### 3 Manual Skills (Explicit Slash Invocation Only)
@@ -102,15 +122,15 @@ Invoke these explicitly with `/<name>` — never auto-invoked by the model:
 
 | Skill | Purpose |
 |---|---|
-| `/just-setup` | Runs a read-only cross-client readiness audit (`<= 6` suggestions) and optionally updates local `info/exclude` or additive docs. |
+| `/just-setup` | Read-only readiness audit (`<= 6` suggestions), optional bounded gap research, and opt-in local `info/exclude`, additive docs, or a file-size ratchet hook. |
 | `/just-rewind` | Streams telemetry-first log filters and audits Context Waste, Workflow Friction, and Doc Pruning. |
-| `/just-handoff` | Drafts, redacts, and verifies a one-way handoff note in the OS temp folder (`path:lines` pointers only). |
+| `/just-handoff` | Drafts, redacts, and verifies a one-way handoff note in the OS temp folder, with verified pointers; works outside git too. |
 
 ---
 
 ## Local State & Credits
 
-- **Strictly local `.just/`:** Working plans, research notes, playgrounds, and personal decision notes live under `.just/` and stay excluded solely in your local `info/exclude` resolved via `git rev-parse --git-path info/exclude` — never committed to shared repositories and never added to `.gitignore`.
-- **No default blocking guardrails:** `just-develop` ships zero blocking `PreToolUse` hooks by default; opt-in local guardrails remain optional recommendations inside `/just-setup`.
+- **Strictly local `.just/`:** Working plans, research notes, playgrounds, and personal decision notes live under `.just/` and stay excluded solely in your local `info/exclude` resolved via `git rev-parse --git-path info/exclude` — never committed to shared repositories and never added to `.gitignore`. Outside git there is nothing to exclude: `.just/` is a plain folder that also holds copies of files taken before they are edited.
+- **No default blocking guardrails:** `just-develop` ships zero blocking `PreToolUse` hooks by default; the one local guardrail on offer, the `/just-setup` file-size ratchet (a git `pre-commit`), is installed only after you say yes.
 - **Portability & host notes:** See [docs/portability.md](docs/portability.md) for cross-client matrices, host behavior, and upgrade/uninstall steps.
 - **Credits & licenses:** See [NOTICE](NOTICE) for third-party MIT notices, inspirations, and attributions.
