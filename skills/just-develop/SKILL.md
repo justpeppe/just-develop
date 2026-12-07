@@ -32,7 +32,7 @@ Draft the plan with zero implementation code, then run the fresh-context review 
 **Hard stop after the gate.** Present, in plain language: what will be built; 1-3 `input -> result` examples (once approved they are the `just-tdd` Source of truth); irreversible risks; known gaps. Wait for approval. `ok` may accept ordinary defaults, never deleting data or files, spending money, publishing or sending, an irreversible Contract step, or discarding changes: name each and get an explicit yes.
 
 ## Git consent
-Plan approval authorizes a working branch and task-scoped local commits: `git add` only the task's declared files, never sweeping in the user's uncommitted work. Each of these needs its own explicit confirmation: `git init`, merge, push, branch or worktree deletion, history rewrite, discard.
+Plan approval authorizes a working branch and task-scoped local commits: `git add` only the task's declared files, never sweeping in the user's uncommitted work. A Track 2 change that skipped the approval stop stays uncommitted: offer the commit in the closing message. Each of these needs its own explicit confirmation: `git init`, merge, push, branch or worktree deletion, history rewrite, discard.
 
 ## Step 3: Execute and close
 Start every subagent with a fresh context window; pass only an isolated task block and exact file paths.
@@ -42,7 +42,7 @@ Start every subagent with a fresh context window; pass only an isolated task blo
 - **Judge integrity:** never weaken, skip, or delete a test, check, or threshold to get a pass.
 - **Backpressure:** do not start the next slice until this one is green. Green = full suite passes, or, when it already failed before the change, no new failures against that recorded baseline.
 - **Circuit breaker:** stop and ask when a plan assumption is disproved, a retry cap is hit, or UI needs the user's sign-off.
-- Commit each verified task locally and record `commit: <short-sha>` in `plan.md`. After `/compact` or reset, re-read `plan.md` and `git log --oneline -n 10`; if the plan changed externally, ask the user to re-confirm.
+- When Git consent covers it, commit each verified task locally and record `commit: <short-sha>` in `plan.md`. After `/compact` or reset, re-read `plan.md` and `git log --oneline -n 10`; if the plan changed externally, ask the user to re-confirm.
 - For `Review: standard` tasks, `Call the Skill tool with "just-code-review"`. At most 2 fix rounds, then escalate to the user.
 - Finish with `references/finish-branch.md`.
 

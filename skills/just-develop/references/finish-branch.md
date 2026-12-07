@@ -24,6 +24,7 @@ Detect read-only with `git rev-parse --is-inside-work-tree`, `git rev-parse --ve
 | Situation | Say / offer |
 | --- | --- |
 | Not git (`non-git.md`) | Files are saved; earlier versions are in `.just/<slug>/baseline/`. Offer `git init` only if never declined |
+| This task's changes not committed | Offer to commit only the task's files, before any merge option |
 | Unborn `HEAD` | Files are saved but not committed; offer a first commit of the task's files |
 | Already on the base branch | Saved; no merge question |
 | Feature branch | `git switch <base> && git merge --no-ff <branch>`, or stay on `<branch>` |
