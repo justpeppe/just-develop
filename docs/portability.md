@@ -22,16 +22,16 @@ Third-party credits and licenses are listed in [NOTICE](../NOTICE). Project lice
 | Skill | Mode | Notes |
 | --- | --- | --- |
 | `just-ask` | Auto | Decision blockers and read-only git first-aid |
-| `just-research` | Auto | Primary-source lookup with verified claims |
+| `just-research` | Auto | Date-anchored primary-source lookup with verified claims |
 | `just-aim-higher` | Auto | 2–3 option analysis with a user approval gate |
 | `just-develop` | Auto | Orchestrates planning, Cold Plan Review (Goldfish gate), slices, tests, UI, and local finish |
-| `just-code-design` | Auto | Four minimal-change design principles, narrow boundaries, and Safety Floor |
+| `just-code-design` | Auto | Precedent check, no symptom patches, narrow boundaries, size ratchet, and Safety Floor |
 | `just-tdd` | Auto | Fail -> Pass -> Clean discipline from a Behavior Contract |
 | `just-debug` | Auto | Repro Gate first, then regression test and fix |
 | `just-code-review` | Auto | Cold diff review, Worst-Case Check, and `TODO / FIXME / HACK` debt ledger |
 | `just-ux-and-ui` | Auto | Production UI states, accessibility, live browser QA |
 | `just-rewind` | Manual | Telemetry-first transcript filter and environment/doc pruning audit |
-| `just-setup` | Manual | Read-only cross-client readiness audit, opt-in local hygiene |
+| `just-setup` | Manual | Read-only readiness audit, bounded gap research, opt-in local hygiene and file-size ratchet |
 | `just-handoff` | Manual | One-way redacted and verified handoff note in the OS temp folder |
 
 ## `disable-model-invocation` enforcement
@@ -99,6 +99,17 @@ submodules. Never edit `.gitignore` for this, and never commit `.just/`. Verify 
 `grep -c` against the resolved exclude file, not with `git status -s`. CI fails if any `.just/` path
 is tracked.
 
+Outside a git repository there is no exclude file: `.just/` is a plain local folder, and the skills
+keep copies of files under it before editing them. If you run `git init` later, add the exclusion
+before the first `git add`.
+
+## Layer 4 — Your personal profile
+
+The plugin is public and generic. Your own preferences (tone, language, tools, local paths) belong in
+your personal, local instructions, never in this plugin or in a shared repository. For Claude Code
+the user-level file is `~/.claude/CLAUDE.md`. For other clients, check their documentation; this
+project has not verified their global paths. The plugin neither reads nor writes your profile.
+
 ## Install, upgrade, and uninstall
 
 ### Claude Code
@@ -138,6 +149,17 @@ version.
 4. Upgrade by reinstalling from the updated source; uninstall with `agy plugin uninstall just-develop`
    or via the plugin manager.
 
+**Duplicate skills warning:** do not install `just-develop` both as the native Antigravity plugin and
+with `npx skills`, either globally or in a workspace `.agents/skills/`.
+
+Antigravity then sees each skill twice. This happens with a global `npx skills` install that places or
+links skills in `~/.gemini/config/skills/`, and with copies in `.agents/skills/` inside a workspace.
+A global install may also keep a copy in `~/.agents/skills/`: that matters when a workspace or another
+agent scans that folder. Pick one install method, or remove the duplicate copies.
+([Antigravity skills](https://antigravity.google/docs/skills),
+[`skills` agent paths](https://github.com/vercel-labs/skills/blob/main/src/agents/definitions.ts);
+checked 2026-12-07.)
+
 ### Gemini CLI and Qwen Code
 
 1. Install the extension with `gemini extensions install <git-url-or-local-path>`; the manifest is
@@ -154,6 +176,8 @@ version.
 3. Uninstall with `npx skills@latest remove <skill-name>`.
 4. There are no hooks or always-on rules in this path; add the router text to the target
    repository's `AGENTS.md` if you want it loaded automatically.
+5. If the native Antigravity plugin is installed, do not also install these skills here for
+   Antigravity, globally or in a workspace. See the duplicate warning under Google Antigravity.
 
 ## Verifying a checkout
 
@@ -165,3 +189,7 @@ claude plugin validate --strict .
 ```
 
 On Windows, use `py -3 -X utf8 -I` for the two Python commands. All four checks must exit `0`.
+
+These checks cover structure, not agent behavior. Before a release, also dry-run by hand in throwaway
+folders: an empty non-git folder, a repository with no commit yet, uncommitted changes on the main
+branch, and a request that cannot be undone (it must stop and ask).

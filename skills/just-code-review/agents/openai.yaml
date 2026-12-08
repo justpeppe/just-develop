@@ -1,3 +1,3 @@
 interface:
   display_name: "Just Code Review"
-  short_description: "Review a diff or audit repo health and TODO debt"
+  short_description: "Check whether a diff or repo is clean, safe, and ready"

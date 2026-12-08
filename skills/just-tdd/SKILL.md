@@ -1,6 +1,6 @@
 ---
 name: just-tdd
-description: "Use when implementing a logic slice inside just-develop or just-debug, or when asked for TDD or regression tests."
+description: "Use when implementing a logic slice inside just-develop or just-debug, or when asked for tests or TDD."
 ---
 
 # just-tdd
@@ -11,7 +11,7 @@ description: "Use when implementing a logic slice inside just-develop or just-de
 State three things:
 - **Boundary:** the public boundary under test.
 - **Cases:** concrete `input -> output` pairs.
-- **Source of truth:** an independent reference (requirement, contract, RFC, reference output), never inferred from code already written.
+- **Source of truth:** an independent reference (requirement, contract, RFC, reference output, or the `input -> result` examples the user approved in `just-develop`), never inferred from code already written.
 
 ## Loop: Fail -> Pass -> Clean
 1. Write the minimal failing test through the Boundary.
@@ -21,9 +21,9 @@ State three things:
 
 Mock external boundaries only. See `references/good-tests.md` for test quality rules.
 
-## Fresh Test Author (optional)
+## Fresh Test Author
 Start every subagent with a fresh context window; pass only an isolated task block and exact file paths.
-On `Review: standard` work, dispatch a Test Author subagent from the Behavior Contract alone, with no implementation code in its context.
+Mandatory on `Review: standard` work, optional otherwise: dispatch a Test Author subagent from the Behavior Contract alone, with no implementation code in its context. Without subagents, write the tests from the Contract before reading the implementation and add `Delegation: inline (<reason>)`.
 
 ## Done when
 All Behavior Contract invariants pass real boundary tests, with zero tautological or mock-only tests.

@@ -27,7 +27,7 @@ Verify every concern against real files or omit it. Unverified noise destroys re
 ## 3. Finding card (3 fields)
 
 ```text
-Location: <path:line> — <changed behavior>
+Location: <file, symbol or line> — <changed behavior>
 Risk: <concrete failure or maintainability consequence if left unfixed>
 Change: <smallest concrete fix>
 ```
@@ -42,6 +42,9 @@ Keep each field concise and plain-language. Quote at most one short snippet when
 - **Real load:** query counts, N+1 calls, large payloads, unbounded reads, missing timeouts.
 - **Concurrency:** shared mutable state, races, locks across I/O, ordering assumptions.
 - **Structural smells:** duplicated logic, oversized functions, tangled modules, dead code.
+- **Symptom patches:** silent null returns, sleeps, one-shot skip flags, swallowed exceptions,
+  pass-through wrappers, special cases in core logic, boolean-flag soup.
+- **Lifecycle:** startup order, shutdown, cancellation, and release of handles and subscriptions.
 - **Repo consistency:** naming, error style, logging, boundaries, and local conventions.
 
 Cite `just-code-design` rather than repeating its design principles here.
@@ -54,6 +57,8 @@ Cite `just-code-design` rather than repeating its design principles here.
   the unit under test, or stay green with the behavior broken.
 - **Risk coverage:** every `Reversible: no` change tests failure and rollback paths, not just happy
   paths.
+- **Weakened proof:** removed or loosened assertions, skipped tests, raised thresholds or timeouts.
+- **Origin:** mark each failure or finding as introduced by this diff or pre-existing.
 - **Docs drift:** user-facing behavior changes update the matching docs or changelog.
 
 ## 6. Worst-Case Check
@@ -75,7 +80,7 @@ Ledger columns:
 
 | Location | Note | Revisit condition | Status |
 | --- | --- | --- | --- |
-| `path:line` | current tradeoff or limit | event that requires revisiting | `ok` / `no-trigger` / `triggered` |
+| file and line | current tradeoff or limit | event that requires revisiting | `ok` / `no-trigger` / `triggered` |
 
 Rules:
 
@@ -87,7 +92,7 @@ Rules:
 
 Before writing the verdict:
 
-- Open every cited file at the exact line.
+- Open every cited file and confirm each cited symbol, heading, or line exists.
 - Re-run any test or command a finding relies on.
 - Drop any claim contradicted by context or callers.
 

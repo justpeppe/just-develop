@@ -1,6 +1,6 @@
 ---
 name: just-ux-and-ui
-description: "Use when verifying or designing production UI screens, forms, accessibility, or live browser flows."
+description: "Use when designing or checking production UI: screens, forms, layout, accessibility, browser flows or desktop windows."
 ---
 
 # just-ux-and-ui
@@ -8,7 +8,7 @@ description: "Use when verifying or designing production UI screens, forms, acce
 Use for production UI only. Throwaway UI spikes belong to `just-develop` Track 1 and skip this
 skill's QA.
 
-## 1. Ground in the existing design system
+## Ground in the existing design system
 
 - Read `DESIGN.md`, design tokens, the component library, and the closest existing screen before
   proposing anything.
@@ -16,7 +16,7 @@ skill's QA.
   reason the existing one cannot serve.
 - Match the product's voice in labels, empty states, and errors.
 
-## 2. Enforce the 4 UI states
+## Enforce the 4 UI states
 
 Every screen, form, and data view must define:
 
@@ -29,7 +29,7 @@ Every screen, form, and data view must define:
 
 Also cover disabled, focused, and destructive-confirmation states for interactive controls.
 
-## 3. Respect latency thresholds
+## Respect latency thresholds
 
 - `<= 0.1s`: no indicator; respond instantly.
 - `0.1s – 1s`: local visual feedback such as a pressed state or inline spinner.
@@ -38,7 +38,10 @@ Also cover disabled, focused, and destructive-confirmation states for interactiv
 
 Never block the whole page for one slow region. Never fake progress.
 
-## 4. Accessibility and keyboard
+## Accessibility and keyboard
+
+- Give touch and click targets a comfortable size, at least 24x24 CSS px or the platform equivalent.
+- Offer undo or cancel as the way out, and keep destructive actions visibly apart from common ones.
 
 - Every interactive element is reachable and operable by keyboard, in a logical order.
 - Visible focus rings; no focus traps; Escape closes overlays; focus returns to the trigger.
@@ -47,7 +50,7 @@ Never block the whole page for one slow region. Never fake progress.
   boundaries.
 - Respect reduced motion and do not encode meaning by color alone.
 
-## 5. Verify live in a browser
+## Verify live in a browser
 
 - Open the real app in a browser and exercise the actual flow: layout at target widths, every
   clicked path, form validation, and the 4 states.
@@ -56,8 +59,14 @@ Never block the whole page for one slow region. Never fake progress.
 - If no browser or runtime is available, state `Not checked: live browser unavailable` and list
   exactly what remains unverified. Never claim a live pass without running it.
 
+**Non-web and desktop UI:** run the app, capture each state (screenshot, or numbered manual steps
+for the user), and inspect the runtime log for errors. What was not run goes under `Not checked`.
+
+Report problems seen in UI you did not touch in one separate line; do not fix them unasked.
+
 ## Done when
 
 - All 4 states exist for every new or changed view.
 - Keyboard, focus, labels, and WCAG 2.2 AA contrast pass.
-- The live browser flow ran with 0 console and network errors, or the `Not checked` line is present.
+- The live browser flow ran with 0 console and network errors (non-web: the app ran with a clean
+  runtime log), or the `Not checked` line is present.

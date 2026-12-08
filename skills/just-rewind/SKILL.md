@@ -12,7 +12,7 @@ When a `.jsonl` transcript file is provided, start telemetry-first by running th
 below so counts and redacted excerpts are deterministic. When auditing an in-chat session with no
 transcript file, inspect the visible session evidence and the repository's agent docs directly.
 
-## 1. Audit three axes
+## Step 1 — Audit three axes
 
 | Axis | Look for |
 | --- | --- |
@@ -23,7 +23,10 @@ transcript file, inspect the visible session evidence and the repository's agent
 Definitions of `Redundant`, `Stale`, `Duplicated`, and `Vague` live in
 `just-develop/references/glossary.md`; do not redefine them here.
 
-## 2. Run telemetry-first log filter safely
+Re-verify factual claims in those docs (paths, commands, versions) against the repository now; a
+contradicted claim is `Stale`.
+
+## Step 2 — Run telemetry-first log filter safely
 
 The streaming line filter works across JSONL transcripts (Claude Code, Codex, Antigravity,
 OpenCode), pretty-printed JSON (Gemini CLI), and plain text logs. Never load an entire
@@ -84,14 +87,24 @@ PowerShell. In `cmd.exe`, save the Python body to a temporary `.py` file outside
 run `py -3 -X utf8 -I <file> path\to\session.jsonl`. Report only the redacted evidence slice and
 the `SUMMARY` counters, never raw log lines.
 
-## 3. Write output only in a safe place
+## Step 3 — Write output only in a safe place
 
-- Prefer printing the audit concisely in chat.
+- Prefer printing the audit concisely in chat, opening with the top takeaways in plain words.
+- Outside a git repository, do not use `.just/rewind/`: print in chat or use the OS temp directory.
 - To save a note, use either:
   - the OS temp directory printed by `python3 -X utf8 -I -c "import tempfile; print(tempfile.gettempdir())"` (`py -3 ...` on Windows), which needs no git exclusion, or
   - `.just/rewind/<YYYY-MM-DD>-<slug>.md`, after ensuring `.just/` appears once in the file returned by `git rev-parse --git-path info/exclude`. Never edit `.gitignore`, never commit `.just/`, and verify with Python or `grep -c` against that exact file rather than `git status -s`.
 
-## 4. Route each fix to the earliest layer
+## Step 4 — Route each fix to the earliest layer
+
+**Rule Intake Gate:** before proposing any new rule or doc line, answer all four; one "no" drops it.
+
+1. Is there observed evidence of a repeated or costly failure?
+2. Is it still true when checked against the repository today?
+3. Is it missing: not already enforced, written elsewhere, or default model behavior?
+4. Does it belong to this repository rather than to one person or one session?
+
+Then route what survives:
 
 1. Compiler, strict linter (`ruff`, `eslint`, `tsc`), formatter, or CI check.
 2. Automated repository test, or an opt-in guardrail if the user already opted in.
@@ -103,7 +116,7 @@ automation configuration, tell the user to run `/just-setup`; do not apply it he
 
 ## Done when
 
-- A Sources table is printed: `Finding | Evidence (file:line or redacted log slice) | Verified`.
+- A Sources table is printed: `Finding | Evidence (code pointer or redacted log slice) | Verified`.
 - Every fix is routed to a numbered layer with the exact file to change.
 - The footer reads `Verdict: <N> environment improvements routed | No action needed` and
   `Not checked: <areas>`.

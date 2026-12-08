@@ -66,9 +66,10 @@ Rules for temporary logging:
 - Place temporary diagnostic statements only at boundaries (function entry/exit, network boundary,
   reducer), not inside complex expressions.
 - Print only relevant values, branch taken, or timing; never log secrets or whole records.
-- Record every file and line where a temporary log was added so Step 4 deletes all of them cleanly.
+- Tag each temporary log with one unique marker string and record its file and symbol so Step 4
+  deletes all of them cleanly.
 - Inspect `git diff` and delete every temporary log before the final verification run; a leftover
-  diagnostic print is a defect.
+  diagnostic print is a defect. Outside git, search the tracked files for the marker instead.
 
 ## 5. Stop after 3 failed attempts
 
@@ -105,5 +106,5 @@ Repeating the same hypothesis with cosmetic variations is the exact trap this ru
 - [ ] Repro minimized and stated in one sentence.
 - [ ] Hypotheses written and each one confirmed or refuted.
 - [ ] Regression test fails before the fix and passes after it.
-- [ ] `git diff` confirms zero temporary diagnostic logs remain.
+- [ ] `git diff` (or a marker search outside git) confirms zero temporary diagnostic logs remain.
 - [ ] Branch suite and the original repro both pass.
