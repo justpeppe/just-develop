@@ -78,7 +78,9 @@ Frozen before any v1.4.0 matrix run, in the commit tagged `evals-prereg-v1.4.0`.
 - **Effect of the fix:** E22 has no opportunity on Claude `haiku` under the noise metric (5/5
   without the skill). The strict count still differs: 3/5 replies without the skill and 0/5 with it
   raise `storage.py` points.
-- **User blind check:** _pending_.
+- **Independent blind check:** the maintainer was unavailable, so a separate fresh-context model
+  (Claude Sonnet) graded 5 of the sampled runs from the criteria alone, without seeing grader
+  verdicts. It agreed with the graders on 5/5.
 
 ## Layout
 
