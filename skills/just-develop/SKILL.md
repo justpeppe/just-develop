@@ -41,6 +41,7 @@ Start every subagent with a fresh context window; pass only an isolated task blo
 - Run sequentially by default; shared resources (build dir, IDE, ports, databases) are always serial. Parallelize only per `references/worktree-parallel.md`.
 - Per slice, call `just-code-design`, `just-tdd` (non-Prototype logic), and `just-ux-and-ui` (production UI), each by its own `Call the Skill tool with "<name>"`.
 - Run verification locally on the developer's machine; do not add remote CI workflows unless explicitly asked.
+- For non-trivial math, byte/unit counts, dates/timezones, regexes, or benchmarks, run a short read-only script per `references/compute-with-scripts.md` instead of guessing; if execution is blocked, report `Not checked: not computed — <reason>`.
 - **Judge integrity:** never weaken, skip, or delete a test, check, or threshold to get a pass.
 - **Backpressure:** do not start the next slice until this one is green. Green = full suite passes, or, when it already failed before the change, no new failures against that recorded baseline.
 - **Circuit breaker:** stop and ask when a plan assumption is disproved, a retry cap is hit, or UI needs the user's sign-off.

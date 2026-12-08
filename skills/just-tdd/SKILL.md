@@ -12,6 +12,7 @@ State three things:
 - **Boundary:** the public boundary under test.
 - **Cases:** concrete `input -> output` pairs.
 - **Source of truth:** an independent reference (requirement, contract, RFC, reference output, or the `input -> result` examples the user approved in `just-develop`), never inferred from code already written.
+- **Computed values:** for non-trivial arithmetic, dates/timezones, byte/unit budgets, or regex edge cases, derive expected outputs with a short read-only script from the Source of truth (never from the code under test); if blocked, report `Not checked: not computed — <reason>`.
 
 ## Loop: Fail -> Pass -> Clean
 1. Write the minimal failing test through the Boundary.

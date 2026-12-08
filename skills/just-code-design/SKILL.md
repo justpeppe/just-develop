@@ -1,6 +1,6 @@
 ---
 name: just-code-design
-description: "Use when shaping module boundaries or public interfaces, naming new units, or splitting oversized or mixed-purpose files."
+description: "Use when shaping module boundaries, state models or public interfaces, naming units, or splitting oversized or mixed files."
 ---
 
 # just-code-design
@@ -12,11 +12,20 @@ Before adding anything, search the repo for existing symbols that already do it,
 
 Before creating or naming a unit, answer `references/conventions-gate.md` yourself.
 
-## Four Design Principles
-1. **Reuse before writing:** delete unneeded code first; prefer existing repo modules, stdlib, or framework built-ins. Use `Call the Skill tool with "just-aim-higher"` before adding a third-party dependency.
-2. **Keep logic inline until 2+ real callers:** leave simple single-use logic inline; extract a dedicated module behind a narrow boundary only when multiple real call sites share the responsibility.
-3. **Name by domain, change surgically:** touch only what the task needs, avoid vague `utils` or `helpers` filenames, and apply the Deletion Test (if removing or inlining a helper breaks nothing, delete it).
-4. **Safety Floor:** enforce timeouts on network and subprocess calls, bounded reads, `with` context managers, and atomic temp-write then replace.
+## Data and state
+- Model valid states via narrow types or discriminated unions instead of boolean flags or `null + status` pairs (Make Illegal States Unrepresentable).
+- Parse untrusted inputs once into invariant-holding types at boundaries instead of re-checking raw dicts or strings inside core logic (Parse, Don't Validate).
+- Keep business rules pure and deterministic; push network, disk, clock, and randomness I/O to a thin outer shell for mock-light tests (Pure Core / Imperative Shell).
+
+## Boundaries and change
+- Delete unused code first; prefer repo code, stdlib, or built-ins, and use `Call the Skill tool with "just-aim-higher"` before adding a dependency (Reuse before writing).
+- Keep single-use logic inline until 2+ callers share a change axis, unless a small helper genuinely isolates an I/O boundary or invariant (YAGNI & AHA).
+- Expose small public interfaces hiding internal setup, invariants, and cleanup instead of leaking flags or caller rituals (Deep Modules).
+- Name units by domain (no `utils`/`helpers`). Check `git log` and callers before deleting pre-existing code (Chesterton's Fence); delete new helpers if inlining breaks nothing (Deletion Test).
+
+## Cost and safety
+- Fix algorithmic bottlenecks (`O(N^2)` loops, N+1 queries, unbounded buffers) upfront; micro-optimize only after local profiling proves a hotspot (Measure Before Optimizing).
+- Enforce network/subprocess timeouts, bounded reads, `with` context managers, and atomic temp-write then replace (Safety Floor).
 
 ## No symptom patches
 Extend through a generic seam at the origin of the behavior. Do not add:

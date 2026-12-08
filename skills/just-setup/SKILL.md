@@ -38,7 +38,7 @@ Open with a short, plain-language summary (no terminal jargon) of what is health
 | Verification & Local Checks | Missing, flaky, or unrecorded local test, lint, format, type-check, or build commands on this PC (keep remote workflows minimal, such as releases) |
 | Agent Entrypoints & Portability | Duplicate `AGENTS.md`/`CLAUDE.md` conflicts, stale pointers, client incompatibilities |
 | Local-State Safety | Unexcluded `.just/`, `.gitignore` pollution, secret or machine-path scan gaps |
-| Deterministic Guardrails | Missing linter, formatter, pre-commit, or optional opt-in local safety hooks |
+| Deterministic Guardrails | Missing local linter, formatter, stack-appropriate strict type-checking (gradual on legacy repos, e.g. mypy/pyright/tsc), complexity/safety lint rules, optional import-cycle checks, or recommended pre-commit checks on this PC |
 | MCP Servers & Plugins | Concrete cases removing repeated lookups; on web repos only, optional `modern-web-guidance` (disclosing npm download and Google search telemetry with `DISABLE_TELEMETRY=1`) |
 
 Each recommendation must include:

@@ -5,6 +5,36 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-08
+
+Compute instead of guessing, deeper code-design principles, calibrated reviews, and local-first
+guardrails, validated with local small-model A/B evals.
+
+### Added
+
+- **Script-backed compute protocol** (`just-develop/references/compute-with-scripts.md`), cited by
+  `just-develop`, `just-debug`, `just-tdd`, `just-aim-higher`, and `just-code-review`: run a short
+  read-only script for multi-step arithmetic, byte/unit budgets, date/timezone/DST intervals,
+  regex, encoding, and hash checks; use the target runtime for language semantics (`node` for
+  JavaScript); never install packages unasked; when execution is blocked, report
+  `Not checked: not computed — <reason>` instead of estimating silently.
+
+### Changed
+
+- **`just-code-design` principles:** Make Illegal States Unrepresentable, Parse Don't Validate,
+  Pure Core / Imperative Shell, YAGNI & AHA, Deep Modules, Chesterton's Fence, and Measure Before
+  Optimizing, keeping the Safety Floor, `20,000 B` ratchet, and `TODO:` tradeoff guardrails.
+- **`just-code-review` calibration:** explicit `Report when` / `Drop when` rules so reviews flag
+  representable illegal states, unparsed external data, and I/O tangled with domain logic, while
+  dropping noise on small helpers that isolate an I/O boundary.
+- **`/just-setup` local guardrails:** recommends local linters, formatters, stack-appropriate strict
+  type-checking, and complexity/safety lint rules before any remote CI.
+
+### Fixed
+
+- **`just-ux-and-ui`:** the `Not checked: modern-web-guidance not used` line is now required
+  whenever the optional guidance was not used, including when it was never asked.
+
 ## [1.2.0] - 2026-12-08
 
 Throwaway prototyping before production code, tighter plan challenging, faster clear-spec execution,
@@ -152,6 +182,7 @@ fixed scope of 12 skills.
 - No default `PreToolUse` guardrails and no local git hooks; contributor verification runs through
   tests and CI.
 
+[1.3.0]: https://github.com/justpeppe/just-develop/releases/tag/v1.3.0
 [1.2.0]: https://github.com/justpeppe/just-develop/releases/tag/v1.2.0
 [1.1.0]: https://github.com/justpeppe/just-develop/releases/tag/v1.1.0
 [1.0.0]: https://github.com/justpeppe/just-develop/releases/tag/v1.0.0
