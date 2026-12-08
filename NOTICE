@@ -1,6 +1,6 @@
 # NOTICE
 
-just-develop 1.1.0 — 2026-12-07
+just-develop 1.2.0 — 2026-12-08
 
 ## Third-Party Code
 
@@ -39,7 +39,8 @@ informed by the following projects, papers, and open specifications:
 | Source | License | Used for |
 | --- | --- | --- |
 | `obra/superpowers` (`github.com/obra/superpowers`) | MIT | Cross-OS `SessionStart` polyglot hook, `.version-bump.json`, `20,000 B` cap, worktree and detached-`HEAD` checks. |
-| `mattpocock/skills` (`github.com/mattpocock/skills`) | MIT | Auto vs Manual skill mechanics, `agents/openai.yaml`, explicit `Call the Skill tool` handoffs, fresh-context review and session-audit concepts. |
+| `mattpocock/skills` (`github.com/mattpocock/skills`) | MIT | Auto vs Manual skill mechanics, `agents/openai.yaml`, explicit `Call the Skill tool` handoffs, throwaway prototyping workflow inspiration, fresh-context review, and session-audit concepts. |
+| `GoogleChrome/modern-web-guidance` (`github.com/GoogleChrome/modern-web-guidance`) | Apache-2.0 / CC-BY-4.0 | Optional external web-guidance skill when installed by the user; invoked with consent, not bundled. |
 | `DietrichGebert/ponytail` (`github.com/DietrichGebert/ponytail`) | MIT | Thin multi-client adapter portability matrix. |
 | `stablyai/orca` (`github.com/stablyai/orca`) | MIT | Orchestration versus one-way handoff split, domain-named modules. |
 | `google/elephant-goldfish-model` (`github.com/google/elephant-goldfish-model`) | Apache-2.0 (conceptual inspiration only; zero code copied) | "Goldfish" cold plan-review metaphor (context-rich author versus stateless cold reviewer). |

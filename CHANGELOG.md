@@ -5,6 +5,53 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-08
+
+Throwaway prototyping before production code, tighter plan challenging, faster clear-spec execution,
+transparent optional web-guidance consent, and local-first PC verification across 13 skills
+(`10` Auto, `3` Manual).
+
+### Added
+
+- **13th Auto skill `just-prototype`** (replacing inline Track 1 spikes in `just-develop`):
+  - **Mode 1 — UI & Layout Variants:** single zero-build `.just/prototype/<slug>/index.html` with
+    3 distinct layouts, a bottom switcher bar, and `?v=1|2|3` URL support.
+  - **Mode 2 — Interactive Logic & State Sandbox:** standalone `.just/prototype/<slug>/index.html`
+    with live state panel, triggers for every transition and edge case, free-play, and a guided
+    walkthrough tab.
+  - **Mode 3 — Algorithmic & Scientific Prototype:** focused local script inside
+    `.just/prototype/<slug>/` using explicit tolerances and fixed seeds.
+  - Isolated by default inside `.just/prototype/<slug>/` (excluded via `git rev-parse --git-path info/exclude`),
+    or on an unmerged `prototype/<slug>` branch only after explicit confirmation, closing with
+    Keep / Discard / Promote (rebuild cleanly via `just-develop`).
+- **Transparent external `modern-web-guidance` consent & fallback gate:** primary home in
+  `just-ux-and-ui` (inherited by `just-develop`) plus a brief check in `just-prototype` Mode 1.
+  Asks once in plain language before calling any listed `modern-web-guidance` skill, naming both
+  the npm tool download and Google search-query telemetry (`DISABLE_TELEMETRY=1`), and falls back
+  cleanly to native Baseline HTML/CSS/JS with `Not checked: modern-web-guidance not used`.
+- **Local PC isolation & consent tests** in `tests/test_roster_parity.py`, verifying zero
+  hardcoded `npx` invocations, telemetry disclosure, prototype isolation, and `.git/info/exclude`
+  sandboxing without touching `.gitignore`.
+
+### Changed
+
+- **13-skill router (`rules/AGENTS.md`):** routes throwaway explorations to `just-prototype`,
+  plan challenges to `just-aim-higher`, and restores strict write/edit gating within `1,200 B`.
+- **`just-aim-higher` <-> `just-develop` coupling & Senior Fast-Path:** `just-aim-higher` now
+  challenges plans as well as comparisons using plain headings in chat and hands approved work to
+  `just-develop` (or `just-prototype` for empirical tests); `just-develop` Step 0 keeps a
+  zero-ceremony fast path for clear requests, avoids repeating questions already settled in
+  `just-aim-higher`, and keeps verification local to the developer's machine.
+- **`/just-setup`:** uses plain zero-jargon opening summaries, prioritizes local checks on the PC
+  over adding noisy remote CI workflows, discloses `modern-web-guidance` telemetry only on web
+  repos, and supports additive project-policy recording on explicit confirmation.
+- **Branch close-out (`finish-branch.md`) & non-git notes (`non-git.md`):** explicitly exclude
+  `prototype/<slug>` branches from merge offers and omit baseline copies for new sandbox files in
+  `.just/prototype/<slug>/`.
+- **Docs (`README.md`, `docs/portability.md`, `AGENTS.md`, `glossary.md`):** updated to 13 skills
+  (`10` Auto, `3` Manual), `.just/prototype/` local state, local-first verification, and clear
+  documentation of optional `modern-web-guidance` consent and host coexistence limits.
+
 ## [1.1.0] - 2026-12-07
 
 Easier for beginners and non-developers, with more careful engineering underneath. The scope stays
@@ -105,5 +152,6 @@ fixed scope of 12 skills.
 - No default `PreToolUse` guardrails and no local git hooks; contributor verification runs through
   tests and CI.
 
+[1.2.0]: https://github.com/justpeppe/just-develop/releases/tag/v1.2.0
 [1.1.0]: https://github.com/justpeppe/just-develop/releases/tag/v1.1.0
 [1.0.0]: https://github.com/justpeppe/just-develop/releases/tag/v1.0.0
