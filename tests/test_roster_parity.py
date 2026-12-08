@@ -20,6 +20,7 @@ AUTO_SKILLS = (
     "just-ask",
     "just-research",
     "just-aim-higher",
+    "just-prototype",
     "just-develop",
     "just-code-design",
     "just-tdd",
@@ -38,7 +39,7 @@ SEQUENTIAL_SKILLS = (
     "just-rewind",
     "just-setup",
 )
-MULTI_MODE_SKILLS = ("just-ask", "just-code-review")
+MULTI_MODE_SKILLS = ("just-ask", "just-code-review", "just-prototype")
 CHECKLIST_SKILLS = ("just-code-design", "just-tdd", "just-ux-and-ui")
 ALLOWED_JUST_NAMES = frozenset(ALL_SKILLS + ("just-develop",))
 SKIP_JUST_SCAN = frozenset({"tests/test_package_validator.py", "tests/test_roster_parity.py"})
@@ -102,7 +103,7 @@ def _just_scan_scope(root: Path) -> list[tuple[str, Path]]:
 
 
 def scan_unknown_just_refs(root: Path) -> list[str]:
-    """Flag any just-* token outside the official 12-skill + plugin allowlist."""
+    """Flag any just-* token outside the official 13-skill + plugin allowlist."""
     errors: list[str] = []
     for relative, path in _just_scan_scope(root):
         text = path.read_text(encoding="utf-8", errors="replace")
@@ -116,7 +117,7 @@ def scan_unknown_just_refs(root: Path) -> list[str]:
 class RosterParityTests(unittest.TestCase):
     """Verify Wave 2 skill roster, parity across docs, and cross-skill invariants."""
 
-    def test_exact_twelve_skills_and_invocation_modes(self) -> None:
+    def test_exact_thirteen_skills_and_invocation_modes(self) -> None:
         skills_dir = REPO_ROOT / "skills"
         found = {p.name for p in skills_dir.iterdir() if p.is_dir() and not p.name.startswith(".")}
         self.assertEqual(found, set(ALL_SKILLS))

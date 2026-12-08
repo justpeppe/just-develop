@@ -23,8 +23,9 @@ Third-party credits and licenses are listed in [NOTICE](../NOTICE). Project lice
 | --- | --- | --- |
 | `just-ask` | Auto | Decision blockers and read-only git first-aid |
 | `just-research` | Auto | Date-anchored primary-source lookup with verified claims |
-| `just-aim-higher` | Auto | 2–3 option analysis with a user approval gate |
-| `just-develop` | Auto | Orchestrates planning, Cold Plan Review (Goldfish gate), slices, tests, UI, and local finish |
+| `just-aim-higher` | Auto | Challenges plans and compares 2–3 options with a user approval gate |
+| `just-prototype` | Auto | Throwaway UI variants, interactive state sandboxes, and local algorithm spikes in `.just/prototype/` |
+| `just-develop` | Auto | Orchestrates fast direct edits, Cold Plan Review (Goldfish gate), slices, tests, UI, and local finish |
 | `just-code-design` | Auto | Precedent check, no symptom patches, narrow boundaries, size ratchet, and Safety Floor |
 | `just-tdd` | Auto | Fail -> Pass -> Clean discipline from a Behavior Contract |
 | `just-debug` | Auto | Repro Gate first, then regression test and fix |
@@ -87,7 +88,7 @@ tested with an empty `PATH`.
 
 ## Local-only `.just/`
 
-Plans, research, archive, rewind notes, playgrounds, and personal decisions live under `.just/` and
+Plans, prototypes (`.just/prototype/`), research, archive, rewind notes, and personal decisions live under `.just/` and
 stay local. Before writing inside it, run:
 
 ```sh

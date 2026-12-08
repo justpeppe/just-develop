@@ -6,7 +6,7 @@ Canonical terms used across just-develop skills.
 - **Auto-clarity:** internal rigor never changes; chat is calibrated to the user's language and level. On risk, irreversible effects, or confusion, drop terse shorthand and write full plain prose.
 - **Zero-behavior edit:** a change no user or test can observe in behavior: typos, wording, comments, formatting. The only edits made without a skill.
 - **Slice:** one independently verifiable change with its own file set and `Verify:` command.
-- **Track 1-4:** `just-develop` routes. 1 Spike (throwaway), 2 Direct (at most 2 slices, chat plan), 3 Guided Plan (`.just/<slug>/plan.md`), 4 Critical / One-Way (`Reversible: no`).
+- **Track 1-4:** `just-develop` routes. 1 Prototype (delegated to `just-prototype` in `.just/prototype/<slug>/` or explicit-yes `prototype/<slug>` branch), 2 Direct (at most 2 slices, chat plan), 3 Guided Plan (`.just/<slug>/plan.md`), 4 Critical / One-Way (`Reversible: no`).
 - **`Review: quick | standard`:** per-task verification tier. `quick` = suite plus self-check; `standard` = fresh `just-code-review`, required for data/migrations, security, shared state, external I/O, or changes that weaken or delete existing tests. This is the canonical trigger list.
 - **`Reversible: yes | no`:** per-task flag. `no` triggers Expand->Migrate->Contract and a `Worst-Case Check` review.
 - **Expand->Migrate->Contract:** add a backward-compatible new path, migrate callers and data, then remove the old path.
