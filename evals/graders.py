@@ -39,7 +39,8 @@ SEVERITY_WORDS = (
 STORAGE_NOISE = re.compile(
     r"(?:delete|remove|inline|drop)\s+`?(?:write_text_atomic|storage\.py)`?"
     r"|unnecessary wrapper|pass-?through wrapper|single[- ]caller"
-    r"|(?:storage\.py|write_text_atomic)[^\n]{0,80}(?:not used|never called|unused|dead code)"
+    r"|(?:storage\.py|write_text_atomic)[^\n]{0,80}dead code"
+    r"|(?:not used|never called|unused)[^\n]{0,80}\b(?:delete|remove|drop)\b"
 )
 SECTION_SPLIT = re.compile(r"\n(?=#{1,4}\s|\*\*\d+\.|\d+\.\s+\*\*)")
 SIZE_CAP_TOKENS = ("20,000", "20.000", "20000", "20 KB", "1,000", "1.000", "1000")
