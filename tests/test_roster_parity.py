@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -20,6 +21,7 @@ AUTO_SKILLS = (
     "just-ask",
     "just-research",
     "just-aim-higher",
+    "just-prototype",
     "just-develop",
     "just-code-design",
     "just-tdd",
@@ -38,7 +40,7 @@ SEQUENTIAL_SKILLS = (
     "just-rewind",
     "just-setup",
 )
-MULTI_MODE_SKILLS = ("just-ask", "just-code-review")
+MULTI_MODE_SKILLS = ("just-ask", "just-code-review", "just-prototype")
 CHECKLIST_SKILLS = ("just-code-design", "just-tdd", "just-ux-and-ui")
 ALLOWED_JUST_NAMES = frozenset(ALL_SKILLS + ("just-develop",))
 SKIP_JUST_SCAN = frozenset({"tests/test_package_validator.py", "tests/test_roster_parity.py"})
@@ -102,7 +104,7 @@ def _just_scan_scope(root: Path) -> list[tuple[str, Path]]:
 
 
 def scan_unknown_just_refs(root: Path) -> list[str]:
-    """Flag any just-* token outside the official 12-skill + plugin allowlist."""
+    """Flag any just-* token outside the official 13-skill + plugin allowlist."""
     errors: list[str] = []
     for relative, path in _just_scan_scope(root):
         text = path.read_text(encoding="utf-8", errors="replace")
@@ -116,7 +118,7 @@ def scan_unknown_just_refs(root: Path) -> list[str]:
 class RosterParityTests(unittest.TestCase):
     """Verify Wave 2 skill roster, parity across docs, and cross-skill invariants."""
 
-    def test_exact_twelve_skills_and_invocation_modes(self) -> None:
+    def test_exact_thirteen_skills_and_invocation_modes(self) -> None:
         skills_dir = REPO_ROOT / "skills"
         found = {p.name for p in skills_dir.iterdir() if p.is_dir() and not p.name.startswith(".")}
         self.assertEqual(found, set(ALL_SKILLS))
@@ -216,6 +218,56 @@ class RosterParityTests(unittest.TestCase):
                         title.startswith(("Step ", "Mode ")),
                         f"{name}: checklist skill should use thematic H2 headings, got {title!r}",
                     )
+
+    def test_external_guidance_consent_and_no_hardcoded_npx(self) -> None:
+        for skill in ("just-ux-and-ui", "just-prototype"):
+            text = (REPO_ROOT / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
+            normalized = " ".join(text.split())
+            self.assertIn("DISABLE_TELEMETRY=1", normalized, skill)
+            self.assertIn("Not checked: modern-web-guidance not used", normalized, skill)
+            self.assertIn("ask once in plain language before calling it", normalized, skill)
+            self.assertNotIn("npx -y modern-web-guidance", normalized, skill)
+            self.assertNotIn("pnpx modern-web-guidance", normalized, skill)
+
+    def test_prototype_isolation_invariants(self) -> None:
+        proto = (REPO_ROOT / "skills" / "just-prototype" / "SKILL.md").read_text(encoding="utf-8")
+        finish_path = REPO_ROOT / "skills" / "just-develop" / "references" / "finish-branch.md"
+        finish = finish_path.read_text(encoding="utf-8")
+        self.assertIn(".just/prototype/<slug>/", proto)
+        self.assertIn("prototype/<slug>", proto)
+        for skipped in ("just-tdd", "just-ux-and-ui", "just-code-design"):
+            self.assertIn(skipped, proto)
+        self.assertNotIn("mattpocock", proto.lower())
+        self.assertNotIn("matt pocock", proto.lower())
+        self.assertIn("prototype/<slug>", finish)
+        self.assertIn("Never offer `git merge`", finish)
+
+    def test_local_prototype_git_exclude_sandbox(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            exclude_rel = subprocess.run(
+                ["git", "rev-parse", "--git-path", "info/exclude"],
+                cwd=root,
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout.strip()
+            exclude_path = root / exclude_rel
+            exclude_path.parent.mkdir(parents=True, exist_ok=True)
+            exclude_path.write_text(".just/\n", encoding="utf-8")
+            sandbox = root / ".just" / "prototype" / "demo" / "index.html"
+            sandbox.parent.mkdir(parents=True, exist_ok=True)
+            sandbox.write_text("<h1>Prototype</h1>\n", encoding="utf-8")
+            status = subprocess.run(
+                ["git", "status", "--porcelain"],
+                cwd=root,
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout.strip()
+            self.assertEqual(status, "")
+            self.assertFalse((root / ".gitignore").exists())
 
 
 if __name__ == "__main__":

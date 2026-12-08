@@ -31,17 +31,15 @@ Also check:
 - Doc claims: confirm on disk that documented paths exist and commands are defined.
 - A `CLAUDE.md` beside `AGENTS.md` that does not import `@AGENTS.md`: Claude Code may never load it.
 
-Open with a short summary in the user's words (what is healthy, what to fix first) and one line
-`Checked: YYYY-MM-DD`. Then print a short repo profile and **at most 6 recommendations total** across these five areas (skip any
-area with nothing concrete to improve; never pad to reach 6):
+Open with a short, plain-language summary (no terminal jargon) of what is healthy and what to fix first, plus one line `Checked: YYYY-MM-DD`. Then print a short repo profile and **at most 6 recommendations total** across these five areas (prefer checks that run locally on the user's PC rather than adding noisy remote CI workflows unless explicitly asked; skip any area with nothing concrete to improve and never pad to reach 6):
 
 | Area | What to evaluate |
 | --- | --- |
-| Verification & CI | Missing, flaky, or unrecorded test, lint, format, type-check, or build commands |
+| Verification & Local Checks | Missing, flaky, or unrecorded local test, lint, format, type-check, or build commands on this PC (keep remote workflows minimal, such as releases) |
 | Agent Entrypoints & Portability | Duplicate `AGENTS.md`/`CLAUDE.md` conflicts, stale pointers, client incompatibilities |
 | Local-State Safety | Unexcluded `.just/`, `.gitignore` pollution, secret or machine-path scan gaps |
 | Deterministic Guardrails | Missing linter, formatter, pre-commit, or optional opt-in local safety hooks |
-| MCP Servers & Plugins | Concrete cases where an MCP server or plugin removes repeated lookups or custom glue |
+| MCP Servers & Plugins | Concrete cases removing repeated lookups; on web repos only, optional `modern-web-guidance` (disclosing npm download and Google search telemetry with `DISABLE_TELEMETRY=1`) |
 
 Each recommendation must include:
 
@@ -64,7 +62,7 @@ First, locally only: mark each target `present`, `missing`, or `conflicting`, no
 2. Test runner.
 3. Framework and language idioms for the version in use.
 4. Agent instructions.
-5. Enforcement hooks and CI.
+5. Local enforcement hooks and verification commands on this PC (remote CI only if requested).
 
 If nothing is `missing` or `conflicting`, skip this step. Otherwise name the gaps and ask once. On
 yes, `Call the Skill tool with "just-research"` (or research inline) for those targets only, answering
@@ -72,8 +70,10 @@ in chat. Budget: at most 5 targets, 2 primary sources per target, 10 fetches tot
 claim anchored to a version and date. Leftover gaps are reported, not chased.
 
 Turn each finding into the first of these that works: (1) config of a tool the repo already has; (2) a
-test, hook, or CI command; (3) a one-line pointer in `## Agent conventions`; (4) nothing. Never paste a
-style guide. The total stays at most 6 recommendations.
+local test, hook, or check command on this PC; (3) reactive policy discovery — suggest one concise
+constraint line (such as a browser support floor or local verify command) for `## Agent conventions`
+and write it only on explicit yes; (4) nothing. Never paste a style guide. The total stays at most 6
+recommendations.
 
 ## Step 3 — Strict opt-in apply (three actions)
 

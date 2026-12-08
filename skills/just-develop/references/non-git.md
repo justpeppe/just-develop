@@ -21,7 +21,7 @@ Right after `git init`, and before any `git add`, add `.just/` once to the file 
 | `commit: <sha>` | `done` plus the exact verify output |
 | `git diff` review | Compare each baseline copy with the current file, plus the new-file list |
 
-Run slices sequentially: no worktrees. Keep baselines until the user accepts the result.
+Run slices sequentially: no worktrees. Keep baselines until the user accepts the result. New throwaway files in `.just/prototype/<slug>/` need no baseline copies.
 
 ## Repository with no commit yet
 `git rev-parse --verify -q HEAD` failing means an unborn `HEAD`: do not run `git diff HEAD`, `git log`, or switch to a base branch. Use `git status --porcelain` and `git diff --cached`.
