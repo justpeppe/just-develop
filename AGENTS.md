@@ -12,7 +12,7 @@ rules.
 - Branch names: `<type>/<slug>` where `type` is one of `feat`, `fix`, `refactor`, `docs`, `test`,
   `chore`; `slug` is lowercase words joined by `-`.
 - Commit format: `<type>(<scope>): <description>` with `scope` from `flow`, `hooks`, `scripts`,
-  `skills`, `docs`, `tests`, or `merge: <description>`.
+  `skills`, `docs`, `tests`, `evals`, or `merge: <description>`.
 - Subject: one line, at most 15 words, compact and specific, zero `Co-Authored-By` trailers.
 
 ## Local state
