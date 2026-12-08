@@ -1,3 +1,3 @@
 interface:
   display_name: "Just Code Design"
-  short_description: "Shape module boundaries with the smallest complete change"
+  short_description: "Shape data, state, and module boundaries"

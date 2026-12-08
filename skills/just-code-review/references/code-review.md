@@ -47,6 +47,10 @@ Keep each field concise and plain-language. Quote at most one short snippet when
 - **Lifecycle:** startup order, shutdown, cancellation, and release of handles and subscriptions.
 - **Repo consistency:** naming, error style, logging, boundaries, and local conventions.
 
+Calibration (readable even without `just-code-design`):
+- **Report when:** illegal state combinations are representable (`Must fix` / `Should fix`), unparsed external data is trusted deep in core logic (`Must fix` / `Should fix`), or domain logic tangles I/O and blocks clean testing (`Should fix`).
+- **Drop when:** a small single-caller helper genuinely isolates an I/O boundary or invariant, naming already follows local conventions, or a micro-optimization has no proven load impact. Never drop correctness, security, data-loss, or Safety Floor findings.
+
 Cite `just-code-design` rather than repeating its design principles here.
 
 ## 5. Pass 2 checklist — Scope, Contract & Test Proof

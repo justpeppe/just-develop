@@ -301,6 +301,47 @@ class RosterParityTests(unittest.TestCase):
         self.assertIn("without importing the reviewed code", rev_txt)
         self.assertIn("not computed", rev_txt)
 
+    def test_code_design_and_review_calibration_invariants(self) -> None:
+        design_path = REPO_ROOT / "skills" / "just-code-design" / "SKILL.md"
+        design_bytes = design_path.read_bytes()
+        self.assertLessEqual(len(design_bytes), 4000)
+        design_txt = design_bytes.decode("utf-8")
+        for needle in (
+            "No symptom patches",
+            "20,000 B",
+            "TODO:",
+            "Simplification Gate",
+            "just-aim-higher",
+            "references/conventions-gate.md",
+            "Make Illegal States Unrepresentable",
+            "Parse, Don't Validate",
+            "Pure Core / Imperative Shell",
+            "Chesterton's Fence",
+            "Deep Modules",
+            "Measure Before Optimizing",
+            "Safety Floor",
+        ):
+            self.assertIn(needle, design_txt)
+
+        rev_txt = (
+            REPO_ROOT / "skills" / "just-code-review" / "references" / "code-review.md"
+        ).read_text(encoding="utf-8")
+        for needle in (
+            "Report when:",
+            "Drop when:",
+            "Never drop correctness, security, data-loss, or Safety Floor findings",
+            "pass-through wrappers",
+        ):
+            self.assertIn(needle, rev_txt)
+
+        setup_txt = (REPO_ROOT / "skills" / "just-setup" / "SKILL.md").read_text(encoding="utf-8")
+        for needle in (
+            "Run ONLY when explicitly requested by the user; do not auto-invoke.",
+            "the only hook this skill writes is the one the user confirms in Action 3",
+            "on this PC",
+        ):
+            self.assertIn(needle, setup_txt)
+
 
 if __name__ == "__main__":
     unittest.main()

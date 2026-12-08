@@ -110,8 +110,8 @@ You do not need slash commands for these — the router selects the right skill 
 | `just-research` | Checks news, releases, APIs, and specs against dated primary sources, and says whether you need to act. |
 | `just-aim-higher` | Challenges plans and compares 2–3 architectural options before building. |
 | `just-prototype` | Builds fast throwaway UI variants (`?v=1|2|3`), interactive state sandboxes, or local algorithm spikes in `.just/prototype/`. |
-| `just-develop` | Runs fast direct edits on clear tasks or guided plans (Cold Plan Review / Goldfish gate), migrations, and local finish. |
-| `just-code-design` | Judges the existing pattern first, blocks symptom patches, ratchets files at `20,000 B`, and marks `TODO:` tradeoffs. |
+| `just-develop` | Runs fast direct edits on clear tasks or guided plans (Cold Plan Review / Goldfish gate), migrations, script-backed verification, and local finish. |
+| `just-code-design` | Judges the existing pattern first, models safe states and parsed boundaries, blocks symptom patches, ratchets files at `20,000 B`, and marks `TODO:` tradeoffs. |
 | `just-tdd` | Drives Fail -> Pass -> Clean tests from a pre-code Behavior Contract and independent Source of truth. |
 | `just-debug` | Proves root cause with a Repro Gate and clean temporary boundary logs before fixing. |
 | `just-code-review` | Leads with a plain summary; 1-2 cold diff passes (with Worst-Case Check) and repo `TODO / FIXME / HACK` audits. |

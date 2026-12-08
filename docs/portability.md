@@ -26,7 +26,7 @@ Third-party credits and licenses are listed in [NOTICE](../NOTICE). Project lice
 | `just-aim-higher` | Auto | Challenges plans and compares 2–3 options with a user approval gate |
 | `just-prototype` | Auto | Throwaway UI variants, interactive state sandboxes, and local algorithm spikes in `.just/prototype/` |
 | `just-develop` | Auto | Orchestrates fast direct edits, Cold Plan Review (Goldfish gate), slices, tests, UI, and local finish |
-| `just-code-design` | Auto | Precedent check, no symptom patches, narrow boundaries, size ratchet, and Safety Floor |
+| `just-code-design` | Auto | Precedent check, safe state and parsed boundary design, no symptom patches, size ratchet, and Safety Floor |
 | `just-tdd` | Auto | Fail -> Pass -> Clean discipline from a Behavior Contract |
 | `just-debug` | Auto | Repro Gate first, then regression test and fix |
 | `just-code-review` | Auto | Cold diff review, Worst-Case Check, and `TODO / FIXME / HACK` debt ledger |
