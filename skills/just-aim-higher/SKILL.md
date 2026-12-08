@@ -8,7 +8,7 @@ description: "Use when weighing choices (X vs Y) or challenging a plan, architec
 Compare options or challenge a plan by reading and analysis, then stop for the user's decision. Only run when there is an open choice or explicit request to challenge a plan (stay silent on settled fixes). Comparing by building throwaway code or UI belongs to `just-prototype`.
 
 ## Step 1 — Survey prior art
-Survey codebase patterns plus mature packages and standards, or test a proposed plan's assumptions against them. If external facts are missing, `Call the Skill tool with "just-research"` first; date every external fact (`Verified: YYYY-MM-DD`). Build a concise **Prior-Art Matrix**: existing repo patterns, official standards, mature packages.
+Survey codebase patterns plus mature packages and standards, or test a proposed plan's assumptions against them. If external facts are missing, `Call the Skill tool with "just-research"` first; date every external fact (`Verified: YYYY-MM-DD`). Build a concise comparison table (existing repo patterns, official standards, mature packages) using plain headings in chat.
 
 ## Step 2 — Present options and external checks
 Present 2-3 concrete options, `(Recommended)` first. Describe each trade-off by its practical everyday effect, then outside criteria (maintenance, license, size, fit). Never invent a third option. Each option names an executable check from outside it (a test, benchmark, or conformance suite that could prove it wrong); a custom build must also name the concrete blocker that rules out the existing choices. When an empirical throwaway test would settle an assumption, suggest `Call the Skill tool with "just-prototype"`.
