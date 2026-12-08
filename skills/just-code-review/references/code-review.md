@@ -94,6 +94,7 @@ Before writing the verdict:
 
 - Open every cited file and confirm each cited symbol, heading, or line exists.
 - Re-run any test or command a finding relies on.
+- For any finding resting on a number, date/timezone, regex, or encoding result, verify it with a short read-only script without importing the reviewed code; if blocked, list `not computed — <reason>` under `Not checked:`.
 - Drop any claim contradicted by context or callers.
 
 Verdict footers:

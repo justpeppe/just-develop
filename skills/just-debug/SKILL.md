@@ -37,6 +37,7 @@ Tell the user plainly what broke, why, and what was changed; keep traces and loo
 - Cut the repro input down while it still fails; remove one variable per run.
 - Write 3–5 hypotheses, each with the observation that would confirm or refute it.
 - Read the failing code and its call sites before proposing a change.
+- Verify non-trivial math, timestamp/latency deltas, byte counts, or regex hypotheses with a short read-only script in the target runtime instead of mental execution; if blocked, report `Not checked: not computed — <reason>`.
 - If needed, add temporary diagnostic logging only at module boundaries to inspect values, branches,
   or timings; mark each with one unique string, track every touched file and symbol, and never log
   secrets or full records.

@@ -269,6 +269,38 @@ class RosterParityTests(unittest.TestCase):
             self.assertEqual(status, "")
             self.assertFalse((root / ".gitignore").exists())
 
+    def test_compute_with_scripts_invariants(self) -> None:
+        compute_ref = (
+            REPO_ROOT / "skills" / "just-develop" / "references" / "compute-with-scripts.md"
+        )
+        self.assertTrue(compute_ref.is_file(), "missing compute-with-scripts.md")
+        ref_txt = compute_ref.read_text(encoding="utf-8")
+        for needle in (
+            ".venv",
+            "uv run --no-sync",
+            "-I",
+            "node",
+            "Decimal",
+            "never import the reviewed code",
+            "Not checked: not computed",
+        ):
+            self.assertIn(needle, ref_txt)
+
+        dev_txt = (REPO_ROOT / "skills" / "just-develop" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("references/compute-with-scripts.md", dev_txt)
+        self.assertIn("Not checked: not computed", dev_txt)
+
+        for sibling in ("just-debug", "just-tdd", "just-aim-higher"):
+            stxt = (REPO_ROOT / "skills" / sibling / "SKILL.md").read_text(encoding="utf-8")
+            self.assertIn("Not checked: not computed", stxt, sibling)
+            self.assertNotIn("compute-with-scripts.md", stxt, sibling)
+
+        rev_txt = (
+            REPO_ROOT / "skills" / "just-code-review" / "references" / "code-review.md"
+        ).read_text(encoding="utf-8")
+        self.assertIn("without importing the reviewed code", rev_txt)
+        self.assertIn("not computed", rev_txt)
+
 
 if __name__ == "__main__":
     unittest.main()
