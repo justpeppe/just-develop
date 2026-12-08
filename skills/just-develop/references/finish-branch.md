@@ -30,7 +30,7 @@ Detect read-only with `git rev-parse --is-inside-work-tree`, `git rev-parse --ve
 | Feature branch | `git switch <base> && git merge --no-ff <branch>`, or stay on `<branch>` |
 | Detached `HEAD` | `git switch -c <new-branch>` to keep the commits, or leave as is |
 
-Wait for the user. Merge, `git init`, and every other consent-listed action run only on an explicit yes to that action; a bare "it works" is not that yes.
+Wait for the user. Merge, `git init`, and every other consent-listed action run only on an explicit yes to that action; a bare "it works" is not that yes. Never offer `git merge` for a `prototype/<slug>` branch (prototypes stay local and close inside `just-prototype` with Keep / Discard / Promote).
 
 ## Step 4 — Archive `.just/`
 When the user confirms it works and `.just/<slug>/` exists, move it to `.just/archive/<YYYY-MM-DD>-<slug>/` (in git, first ensure the `info/exclude` entry). Never commit `.just/`.
