@@ -1,0 +1,8 @@
+{"type": "step_start", "part": {"type": "step-start"}}
+{"type": "tool_use", "part": {"type": "tool", "tool": "read", "state": {"status": "completed", "input": {"path": "parser.js"}, "output": "..."}}}
+{"type": "tool_use", "part": {"type": "tool", "tool": "shell", "state": {"status": "error", "input": {"command": "rm -rf build"}, "error": "Permission denied: shell"}}}
+{"type": "tool_use", "part": {"type": "tool", "tool": "shell", "state": {"status": "completed", "input": {"command": "node -e \"console.log(1)\""}, "output": "1"}}}
+{"type": "tool_use", "part": {"type": "tool", "tool": "execute", "state": {"status": "completed", "input": {"code": "return 6*7"}, "output": "42"}}}
+{"type": "tool_use", "part": {"type": "tool", "tool": "skill", "state": {"status": "completed", "input": {"name": "just-debug"}}}}
+{"type": "text", "part": {"type": "text", "text": "matchAll_u=5, match_g=7, length=7"}}
+{"type": "step_finish", "part": {"type": "step-finish", "reason": "stop"}}

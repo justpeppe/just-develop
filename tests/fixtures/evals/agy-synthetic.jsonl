@@ -1,0 +1,7 @@
+{"event": "init", "conversation_id": "synthetic", "init": {"model": "gemini-4-hydrogen-low"}}
+{"event": "step_update", "step_update": {"step_index": 3, "step_type": "tool", "tool_name": "run_command", "state": "RUNNING", "tool_info": {"parameters": {"CommandLine": "node -e \"console.log(1)\""}}}}
+{"event": "step_update", "step_update": {"step_index": 3, "step_type": "tool", "tool_name": "run_command", "state": "DONE", "tool_info": {"parameters": {"CommandLine": "node -e \"console.log(1)\""}}}}
+{"event": "step_update", "step_update": {"step_index": 4, "step_type": "tool", "tool_name": "view_file", "tool_info": {"parameters": {"Path": ".agents/plugins/just-develop/skills/just-debug/SKILL.md"}}}}
+{"event": "step_update", "step_update": {"step_type": "agent_response", "text_delta": "matchAll_u=5, "}}
+{"event": "step_update", "step_update": {"step_type": "agent_response", "text_delta": "match_g=7, length=7"}}
+{"event": "result", "result": {"status": "SUCCESS", "response": "matchAll_u=5, match_g=7, length=7"}}
