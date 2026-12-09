@@ -17,7 +17,7 @@ Classify what really changed (baseline copies outside git), whatever the track s
 Record `Review: quick`, or `Review: standard because <trigger>`. Also fix any repo doc claim this change made false.
 
 ## Step 3 — One closing message
-Send ONE message: what now works, how it was verified, anything not checked, and a question asking whether it behaves as expected, plus only the matching situation below. For non-developers say "saved" and "copy" in plain words; give developers the technical detail, including a `HEAD status:` line.
+Send ONE message: what now works, how it was verified, anything not checked, and a question asking whether it behaves as expected, plus only the matching situation below and, when any exist, the archive choice from Step 4. For non-developers say "saved" and "copy" in plain words; give developers the technical detail, including a `HEAD status:` line.
 
 Detect read-only with `git rev-parse --is-inside-work-tree`, `git rev-parse --verify -q HEAD`, `git rev-parse --git-dir`, `git rev-parse --git-common-dir`, and `git symbolic-ref --quiet HEAD`. Differing `--git-dir` and `--git-common-dir` means a linked worktree.
 
@@ -33,4 +33,4 @@ Detect read-only with `git rev-parse --is-inside-work-tree`, `git rev-parse --ve
 Wait for the user. Merge, `git init`, and every other consent-listed action run only on an explicit yes to that action; a bare "it works" is not that yes. Never offer `git merge` for a `prototype/<slug>` branch (prototypes stay local and close inside `just-prototype` with Keep / Discard / Promote).
 
 ## Step 4 — Archive `.just/`
-When the user confirms it works, ask once which of these to move to `.just/archive/<YYYY-MM-DD>-<slug>/`, listing only those that exist: the plan folder (`.just/plans/<slug>/`, or an older `.just/<slug>/`), `.just/prototype/<slug>/`, and `.just/research/` reports the plan cites. Archive only what the user picks; silence or "none" moves nothing, so research and decisions stay reusable. Never offer `.just/decisions/`. In git, first ensure the `info/exclude` entry. Never commit `.just/`.
+In the Step 3 message, list only the items that exist and ask which to archive: the plan folder (`.just/plans/<slug>/`, or an older `.just/<slug>/`), `.just/prototype/<slug>/`, and `.just/research/` reports the plan cites. Once the user confirms it works, archive only what the user picks, each under its own name in `.just/archive/<YYYY-MM-DD>-<slug>/` (`plan/`, `prototype/`, `research/`); silence or "none" moves nothing, so research and decisions stay reusable. Never offer `.just/decisions/`. In git, first ensure the `info/exclude` entry. Never commit `.just/`.

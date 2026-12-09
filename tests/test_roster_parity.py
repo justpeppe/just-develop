@@ -236,8 +236,8 @@ class RosterParityTests(unittest.TestCase):
         finish_path = REPO_ROOT / "skills" / "just-develop" / "references" / "finish-branch.md"
         finish = " ".join(finish_path.read_text(encoding="utf-8").split())
         for needle in (
-            "ask once which of these to move to `.just/archive/<YYYY-MM-DD>-<slug>/`",
-            "Archive only what the user picks",
+            "In the Step 3 message, list only the items that exist and ask which to archive",
+            "archive only what the user picks",
             'silence or "none" moves nothing',
             "Never offer `.just/decisions/`.",
         ):
