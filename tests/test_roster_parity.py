@@ -233,6 +233,13 @@ class RosterParityTests(unittest.TestCase):
         develop = (REPO_ROOT / "skills" / "just-develop" / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn("`.just/plans/<slug>/plan.md`", develop)
         self.assertIn("if an older `.just/<slug>/plan.md` exists, keep using that folder", develop)
+        for needle in (
+            "**First run in this project:**",
+            "`/just-setup` is a read-only check",
+            "Never run it yourself and never wait for this answer",
+            "so it is offered only once",
+        ):
+            self.assertIn(needle, develop)
         finish_path = REPO_ROOT / "skills" / "just-develop" / "references" / "finish-branch.md"
         finish = " ".join(finish_path.read_text(encoding="utf-8").split())
         for needle in (

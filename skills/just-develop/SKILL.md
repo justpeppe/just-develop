@@ -15,6 +15,7 @@ Load only what applies, one `Call the Skill tool with "<name>"` each, then retur
 - The change starts from broken behavior: `just-debug`.
 - Open design choice or explicit request to challenge or improve an idea or plan (skip if already settled, including when `just-aim-higher` just ran; exempt throwaway prototypes): `just-aim-higher`.
 - External API, spec, or version facts missing: `just-research`.
+- **First run in this project:** if neither `.just/setup.md` nor an `<!-- agent-conventions:start -->` marker in `AGENTS.md` or `CLAUDE.md` exists, add 2-3 calm, plain lines to your first message: `/just-setup` is a read-only check of this project (tests, lint, agent files) that suggests at most 6 fixes and changes nothing unless the user says yes to each; they can type it now or skip it. Never run it yourself and never wait for this answer (it rides along with any approval stop). Then write `.just/setup.md` with the date and the answer, if any, so it is offered only once.
 
 If this is not a git working tree, or git fails, follow `references/non-git.md` before writing anything.
 

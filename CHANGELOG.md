@@ -11,6 +11,10 @@ Clearer routing on borderline prompts, a dedicated plans folder, and archiving o
 
 ### Added
 
+- **First-run `/just-setup` hint:** the first time `just-develop` runs in a project with no
+  setup trace, it adds two or three calm lines explaining `/just-setup` (read-only, changes nothing
+  without a yes). It never runs it, never waits for the answer, and records `.just/setup.md` so the
+  hint appears only once.
 - **`/just-setup` Action 4:** opt-in skeleton for a personal `coding-standards` skill (your own
   cross-repo style; repo rules still win). Never preselected, never overwrites an existing file.
 
