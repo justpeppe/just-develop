@@ -23,7 +23,7 @@ Detect read-only with `git rev-parse --is-inside-work-tree`, `git rev-parse --ve
 
 | Situation | Say / offer |
 | --- | --- |
-| Not git (`non-git.md`) | Files are saved; earlier versions are in `.just/<slug>/baseline/`. Offer `git init` only if never declined |
+| Not git (`non-git.md`) | Files are saved; earlier versions are in the plan folder's `baseline/`. Offer `git init` only if never declined |
 | This task's changes not committed | Offer to commit only the task's files, before any merge option |
 | Unborn `HEAD` | Files are saved but not committed; offer a first commit of the task's files |
 | Already on the base branch | Saved; no merge question |
@@ -33,4 +33,4 @@ Detect read-only with `git rev-parse --is-inside-work-tree`, `git rev-parse --ve
 Wait for the user. Merge, `git init`, and every other consent-listed action run only on an explicit yes to that action; a bare "it works" is not that yes. Never offer `git merge` for a `prototype/<slug>` branch (prototypes stay local and close inside `just-prototype` with Keep / Discard / Promote).
 
 ## Step 4 — Archive `.just/`
-When the user confirms it works and `.just/<slug>/` exists, move it to `.just/archive/<YYYY-MM-DD>-<slug>/` (in git, first ensure the `info/exclude` entry). Never commit `.just/`.
+When the user confirms it works, ask once which of these to move to `.just/archive/<YYYY-MM-DD>-<slug>/`, listing only those that exist: the plan folder (`.just/plans/<slug>/`, or an older `.just/<slug>/`), `.just/prototype/<slug>/`, and `.just/research/` reports the plan cites. Archive only what the user picks; silence or "none" moves nothing, so research and decisions stay reusable. Never offer `.just/decisions/`. In git, first ensure the `info/exclude` entry. Never commit `.just/`.

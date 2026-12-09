@@ -3,12 +3,12 @@
 Used by `just-develop` for Tracks 3 and 4 before asking the user to approve a plan.
 
 ## Plan Author rule
-The **Plan Author** drafts `.just/<slug>/plan.md` completely, with zero implementation code, before launching the **Cold Reviewer** (the "Goldfish" fresh-context check).
+The **Plan Author** drafts the plan folder's `plan.md` (`.just/plans/<slug>/`) completely, with zero implementation code, before launching the **Cold Reviewer** (the "Goldfish" fresh-context check).
 
 ## Allowed Cold Reviewer inputs (only these)
 Start every subagent with a fresh context window; pass only an isolated task block and exact file paths.
 Send zero chat history (on Codex, spawn with `fork_turns: "none"`). Give the Cold Reviewer only:
-- `.just/<slug>/plan.md`
+- the plan folder's `plan.md`
 - repo `AGENTS.md` / `CLAUDE.md` if present
 - files the plan cites
 

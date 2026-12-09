@@ -88,7 +88,7 @@ tested with an empty `PATH`.
 
 ## Local-only `.just/`
 
-Plans, prototypes (`.just/prototype/`), research, archive, rewind notes, and personal decisions live under `.just/` and
+Plans (`.just/plans/<slug>/`), prototypes (`.just/prototype/`), research, archive, rewind notes, and personal decisions live under `.just/` and
 stay local. Before writing inside it, run:
 
 ```sh

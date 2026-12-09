@@ -229,6 +229,20 @@ class RosterParityTests(unittest.TestCase):
             self.assertNotIn("npx -y modern-web-guidance", normalized, skill)
             self.assertNotIn("pnpx modern-web-guidance", normalized, skill)
 
+    def test_plan_folder_and_user_chosen_archive(self) -> None:
+        develop = (REPO_ROOT / "skills" / "just-develop" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("`.just/plans/<slug>/plan.md`", develop)
+        self.assertIn("if an older `.just/<slug>/plan.md` exists, keep using that folder", develop)
+        finish_path = REPO_ROOT / "skills" / "just-develop" / "references" / "finish-branch.md"
+        finish = " ".join(finish_path.read_text(encoding="utf-8").split())
+        for needle in (
+            "ask once which of these to move to `.just/archive/<YYYY-MM-DD>-<slug>/`",
+            "Archive only what the user picks",
+            'silence or "none" moves nothing',
+            "Never offer `.just/decisions/`.",
+        ):
+            self.assertIn(needle, finish)
+
     def test_prototype_isolation_invariants(self) -> None:
         proto = (REPO_ROOT / "skills" / "just-prototype" / "SKILL.md").read_text(encoding="utf-8")
         finish_path = REPO_ROOT / "skills" / "just-develop" / "references" / "finish-branch.md"
