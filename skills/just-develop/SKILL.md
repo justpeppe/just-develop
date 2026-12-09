@@ -38,7 +38,7 @@ Plan approval authorizes a working branch and task-scoped local commits: `git ad
 
 ## Step 3 — Execute and close
 Start every subagent with a fresh context window; pass only an isolated task block and exact file paths.
-- Dispatch per `references/delegation.md`: one slice worker per task with task block, exact file paths, and verify command. It returns changed files, `commit: <short-sha>`, exact verify output, and open questions. Declare each worker's model tier. Calls to tools only the coordinator can reach (MCP, browser, approvals) stay here.
+- Dispatch per `references/delegation.md`: in Tracks 3-4 every plan task goes to a fresh worker, one at a time, with task block, exact file paths, and verify command; having read the files is not a reason to do a task inline. It returns changed files, `commit: <short-sha>`, exact verify output, and open questions. Declare each worker's model tier by role (Fast, Execution, Strong). Calls to tools only the coordinator can reach (MCP, browser, approvals) stay here.
 - Run sequentially by default; shared resources (build dir, IDE, ports, databases) are always serial. Parallelize only per `references/worktree-parallel.md`.
 - Per slice, call `just-code-design`, `just-tdd` (non-Prototype logic), and `just-ux-and-ui` (production UI), each by its own `Call the Skill tool with "<name>"`.
 - Run verification locally on the developer's machine; do not add remote CI workflows unless explicitly asked.
@@ -47,7 +47,7 @@ Start every subagent with a fresh context window; pass only an isolated task blo
 - **Backpressure:** do not start the next slice until this one is green. Green = full suite passes, or, when it already failed before the change, no new failures against that recorded baseline.
 - **Circuit breaker:** stop and ask when a plan assumption is disproved, a retry cap is hit, or UI needs the user's sign-off.
 - When Git consent covers it, commit each verified task locally and record `commit: <short-sha>` in `plan.md`. After `/compact` or reset, re-read `plan.md` and `git log --oneline -n 10`; if the plan changed externally, ask the user to re-confirm.
-- For `Review: standard` tasks, `Call the Skill tool with "just-code-review"`. At most 2 fix rounds, then escalate to the user.
+- For `Review: standard` tasks, the coordinator calls `Call the Skill tool with "just-code-review"`; its cold reviewers are the verifier. `Review: quick`: rerun Verify and spot-check one claim. At most 2 fix rounds, then escalate to the user.
 - Finish with `references/finish-branch.md`.
 
 Terms: `references/glossary.md`.

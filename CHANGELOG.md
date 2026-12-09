@@ -5,6 +5,29 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.2] - 2026-12-09
+
+Thin coordinator: plan tasks go to fresh workers one at a time, each model chosen by role, each task
+checked by a different model.
+
+### Changed
+
+- **Worker per task (Tracks 3-4):** every plan task goes to a fresh worker, run sequentially;
+  having already read the files is no longer a reason for the coordinator to do a task itself.
+  The coordinator keeps decisions, approvals, and worker digests, so the main chat stays small.
+- **Model tier by role** (`just-develop/references/delegation.md`): Fast for read-only lookups and
+  digests, Execution for one task with a verify command, Strong for one-way, security, migration,
+  and stuck debugging work and for reviewing Execution work. Claude Code mapping: haiku / sonnet /
+  opus; other clients inherit the coordinator's model and say so.
+- **Escalation:** a worker red twice is rerun one tier up once, then the circuit breaker stops and
+  asks.
+- **Independent verifier:** `Review: standard` reviewers run one tier above the author, so a
+  different model checks the work (`Not checked: same-model verifier` otherwise); `quick` tasks get
+  a coordinator Verify rerun plus one spot-checked claim.
+- **No nested subagents:** steps that need one inside a task (such as the `just-tdd` Fresh Test
+  Author) are dispatched by the coordinator as their own worker first.
+- Parallel worktrees stay opt-in, unchanged.
+
 ## [1.3.1] - 2026-12-09
 
 Clearer routing on borderline prompts, a dedicated plans folder, and archiving only what you pick.
@@ -206,6 +229,7 @@ fixed scope of 12 skills.
 - No default `PreToolUse` guardrails and no local git hooks; contributor verification runs through
   tests and CI.
 
+[1.3.2]: https://github.com/justpeppe/just-develop/releases/tag/v1.3.2
 [1.3.1]: https://github.com/justpeppe/just-develop/releases/tag/v1.3.1
 [1.3.0]: https://github.com/justpeppe/just-develop/releases/tag/v1.3.0
 [1.2.0]: https://github.com/justpeppe/just-develop/releases/tag/v1.2.0

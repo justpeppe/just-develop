@@ -24,7 +24,7 @@ Mock external boundaries only. See `references/good-tests.md` for test quality r
 
 ## Fresh Test Author
 Start every subagent with a fresh context window; pass only an isolated task block and exact file paths.
-Mandatory on `Review: standard` work, optional otherwise: dispatch a Test Author subagent from the Behavior Contract alone, with no implementation code in its context. Without subagents, write the tests from the Contract before reading the implementation and add `Delegation: inline (<reason>)`.
+If test files from a Fresh Test Author were provided (for example by the `just-develop` coordinator), use them and do not write a second set. Otherwise, mandatory on `Review: standard` work, optional otherwise: dispatch a Test Author subagent from the Behavior Contract alone, with no implementation code in its context. Without subagents, write the tests from the Contract before reading the implementation and add `Delegation: inline (<reason>)`.
 
 ## Done when
 All Behavior Contract invariants pass real boundary tests, with zero tautological or mock-only tests.

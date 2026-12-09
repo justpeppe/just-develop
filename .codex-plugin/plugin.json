@@ -1,6 +1,6 @@
 {
   "name": "just-develop",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "description": "Cross-agent engineering workflow: ask, research, plan, build, test, debug, review, and finish locally.",
   "author": {
     "name": "justpeppe",
