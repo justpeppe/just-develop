@@ -6,13 +6,13 @@
   },
   "metadata": {
     "description": "Cross-agent engineering workflow: ask, research, plan, build, test, debug, review, and finish locally.",
-    "version": "1.3.1"
+    "version": "1.3.2"
   },
   "plugins": [
     {
       "name": "just-develop",
       "source": "./",
-      "version": "1.3.1",
+      "version": "1.3.2",
       "description": "Cross-agent engineering workflow: ask, research, plan, build, test, debug, review, and finish locally."
     }
   ]
