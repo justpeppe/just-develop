@@ -380,6 +380,10 @@ class RosterParityTests(unittest.TestCase):
             "not a reason to do a task inline",
             "different model",
             "rerun one tier up once",
+            "a Strong worker has no tier above",
+            "one tier above the author (Execution author -> Strong reviewer)",
+            "No nested subagents: workers never spawn their own.",
+            "the work itself still goes to a worker",
             "unverified",
             "## Fallback ladder",
             "Never claim a worker or isolation that did not exist.",
@@ -388,6 +392,15 @@ class RosterParityTests(unittest.TestCase):
         dev = norm("skills/just-develop/SKILL.md")
         self.assertIn("not a reason to do a task inline", dev)
         self.assertIn("by role", dev)
+        self.assertNotIn("Inline only for Track 2", deleg)
+        rows = dict(re.findall(r"\| (Fast|Execution|Strong) \| ([^|]+) \|", deleg))
+        self.assertIn("reviewing Execution work", rows["Strong"])
+        self.assertNotIn("review", rows["Execution"])
+        mapping = re.search(r"haiku = Fast, sonnet = Execution, opus = Strong", deleg)
+        self.assertIsNotNone(mapping)
+        glossary = norm("skills/just-develop/references/glossary.md")
+        self.assertNotIn("suite plus self-check", glossary)
+        self.assertIn("reviewing Execution work", glossary)
         review = norm("skills/just-code-review/SKILL.md")
         self.assertIn("different from the one that wrote the diff", review)
         self.assertIn("Not checked: same-model verifier", review)

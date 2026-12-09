@@ -42,8 +42,8 @@ Use when the user asks to review committed branch changes or uncommitted working
    it crosses a module boundary or hits any risk trigger: `Reversible: no`, security, data or
    migrations, shared state, external I/O, or weakened or deleted tests. Without subagents, run the
    passes here and add `Delegation: inline (<reason>)`.
-   Prefer a model different from the one that wrote the diff when the host allows; otherwise add
-   `Not checked: same-model verifier`.
+   Run reviewers one tier above the diff's author (or another model family) so the model is
+   different from the one that wrote the diff; otherwise add `Not checked: same-model verifier`.
    - **Pass 1 — Code, Callers & Safety:** modified files plus call sites, real load, trust
      boundaries, error paths, and structural smells; cites `just-code-design` rather than
      restating its rules.

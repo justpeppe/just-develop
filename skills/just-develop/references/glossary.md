@@ -7,7 +7,7 @@ Canonical terms used across just-develop skills.
 - **Zero-behavior edit:** a change no user or test can observe in behavior: typos, wording, comments, formatting. The only edits made without a skill.
 - **Slice:** one independently verifiable change with its own file set and `Verify:` command.
 - **Track 1-4:** `just-develop` routes. 1 Prototype (delegated to `just-prototype` in `.just/prototype/<slug>/` or explicit-yes `prototype/<slug>` branch), 2 Direct (at most 2 slices, chat plan), 3 Guided Plan (`.just/plans/<slug>/plan.md`; older plans: `.just/<slug>/`), 4 Critical / One-Way (`Reversible: no`).
-- **`Review: quick | standard`:** per-task verification tier. `quick` = suite plus self-check; `standard` = fresh `just-code-review`, required for data/migrations, security, shared state, external I/O, or changes that weaken or delete existing tests. This is the canonical trigger list.
+- **`Review: quick | standard`:** per-task verification tier. `quick` = suite plus the coordinator's Verify rerun and one spot-checked claim; `standard` = fresh `just-code-review`, required for data/migrations, security, shared state, external I/O, or changes that weaken or delete existing tests. This is the canonical trigger list.
 - **`Reversible: yes | no`:** per-task flag. `no` triggers Expand->Migrate->Contract and a `Worst-Case Check` review.
 - **Expand->Migrate->Contract:** add a backward-compatible new path, migrate callers and data, then remove the old path.
 - **Prior-Art Matrix:** table of repo patterns, official standards, and mature packages built by `just-aim-higher`.
@@ -20,7 +20,7 @@ Canonical terms used across just-develop skills.
 - **Stop after 3 failed attempts:** after 3 missed fixes, stop editing code and re-examine the design and assumptions with the user.
 - **Worst-Case Check:** adversarial review check for `Reversible: no` or security-sensitive changes: restate the promise, attack with failure and abuse cases, and prove safety or block the change.
 - **Verdict / Not checked:** mandatory completion footer (`Approve | Revise N first`, `Ship | Fix N first`, `Top N fixes | Nothing critical`, `N environment improvements routed | No action needed`) plus explicit unverified gaps.
-- **Fast / Execution / Strong role:** subagent tiers. Fast = read-only lookup or digest; Execution = one task with a verify command, debug triage, standard review; Strong = `Reversible: no`, security, data migrations, debugging after 2 failed hypotheses. Declare a sequential fallback when a host lacks tiers.
+- **Fast / Execution / Strong role:** subagent tiers. Fast = read-only lookup or digest; Execution = one task with a verify command, debug triage; Strong = `Reversible: no`, security, data migrations, debugging after 2 failed hypotheses, reviewing Execution work. Declare a sequential fallback when a host lacks tiers.
 - **Verifier:** the cold reviewer (or the coordinator's Verify rerun for `Review: quick`) that checks a task; prefers a different model than the author, else `Not checked: same-model verifier`.
 - **Cold Plan Review (Goldfish gate):** the Plan Author drafts the plan with zero code; a fresh Cold Reviewer without chat history audits it cold.
 - **`Delegation: inline (<reason>)`:** footer printed when work meant for a subagent ran in the main chat. Never claim a worker or isolation that did not exist.
