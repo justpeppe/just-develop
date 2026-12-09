@@ -353,6 +353,11 @@ class RosterParityTests(unittest.TestCase):
             "Run ONLY when explicitly requested by the user; do not auto-invoke.",
             "the only hook this skill writes is the one the user confirms in Action 3",
             "on this PC",
+            "### Action 4 — personal `coding-standards` skill (optional)",
+            "Never preselected; offer it once",
+            "Never overwrite an existing file",
+            "Repo rules win: if AGENTS.md or CLAUDE.md says otherwise, follow the repo.",
+            "`~/.claude/skills/coding-standards/SKILL.md`",
         ):
             self.assertIn(needle, setup_txt)
 
