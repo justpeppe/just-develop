@@ -6,7 +6,8 @@ Delegate work whose output is a digest; keep work whose output is a decision. De
 - Read-only exploration: searching an unfamiliar area, tracing callers or data flow, or finding where something lives.
 - External facts need primary-source research.
 - Debugging: running a failing test suite or a noisy build, or triaging more than one hypothesis.
-- A slice has its own file set and exact verify command, and the coordinator has not already read those files.
+- A slice has its own file set and exact verify command.
+- Tracks 3-4: every plan task goes to a worker; having read the files is not a reason to do a task inline. Inline only for Track 2, zero-behavior edits, coordinator-only tools, and shared serial resources.
 - A cold plan or diff review is due.
 
 ## Keep in the coordinator
@@ -18,7 +19,17 @@ Delegate work whose output is a digest; keep work whose output is a decision. De
 - Serial builds and anything holding a shared resource (build dir, IDE, port, database).
 
 ## Dispatch and return
-- State the model tier (Fast, Execution, Strong); an unset tier may inherit the most expensive one.
+- State the model tier by role; an unset tier may inherit the most expensive one:
+
+  | Tier | Role |
+  |------|------|
+  | Fast | read-only lookup or digest (search, log or test-output digest, page read) |
+  | Execution | one task with a verify command, debug triage (`just-debug` worker), standard review |
+  | Strong | `Reversible: no`, security, data migrations, debugging after 2 failed hypotheses |
+
+- Client mapping: Claude Code is verified (Agent tool `model`: haiku = Fast, sonnet = Execution, opus = Strong). Other clients inherit the coordinator's model; say so and mark it `unverified`.
+- Escalation: a worker red twice, or asking what the task block already answers, is rerun one tier up once; still red is the circuit breaker (stop and ask), consistent with "Stop after 3 failed attempts".
+- Verifier: independent of the author. `Review: quick` -> no spawn; rerun Verify and spot-check one claim. `Review: standard` -> the coordinator calls `just-code-review`, whose cold reviewers prefer a different model than the author. `Reversible: no` -> Strong reviewer plus Worst-Case Check. Same model -> `Not checked: same-model verifier`.
 - The worker returns only this digest, with no preamble or narrative prose; write `none` for an empty field:
 
   ```text
