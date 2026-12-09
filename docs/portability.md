@@ -32,7 +32,7 @@ Third-party credits and licenses are listed in [NOTICE](../NOTICE). Project lice
 | `just-code-review` | Auto | Cold diff review, Worst-Case Check, and `TODO / FIXME / HACK` debt ledger |
 | `just-ux-and-ui` | Auto | Production UI states, accessibility, live browser QA |
 | `just-rewind` | Manual | Telemetry-first transcript filter and environment/doc pruning audit |
-| `just-setup` | Manual | Read-only readiness audit, bounded gap research, opt-in local hygiene and file-size ratchet |
+| `just-setup` | Manual | Read-only readiness audit, bounded gap research, opt-in local hygiene, file-size ratchet, and personal standards skill skeleton |
 | `just-handoff` | Manual | One-way redacted and verified handoff note in the OS temp folder |
 
 ## `disable-model-invocation` enforcement

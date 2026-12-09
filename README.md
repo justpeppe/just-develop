@@ -123,7 +123,7 @@ Invoke these explicitly with `/<name>` — never auto-invoked by the model:
 
 | Skill | Purpose |
 |---|---|
-| `/just-setup` | Read-only local readiness audit (`<= 6` suggestions, zero-jargon plain output, local-first checks), optional gap research, and opt-in hygiene. |
+| `/just-setup` | Read-only local readiness audit (`<= 6` suggestions, zero-jargon plain output, local-first checks), optional gap research, opt-in hygiene, and an opt-in personal `coding-standards` skill skeleton. |
 | `/just-rewind` | Streams telemetry-first log filters and audits Context Waste, Workflow Friction, and Doc Pruning. |
 | `/just-handoff` | Drafts, redacts, and verifies a one-way handoff note in the OS temp folder, with verified pointers; works outside git too. |
 
