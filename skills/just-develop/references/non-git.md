@@ -16,7 +16,7 @@ Right after `git init`, and before any `git add`, add `.just/` once to the file 
 ## Substitutes
 | git gives | Without it |
 | --- | --- |
-| Diff and rollback | Before editing an existing file, copy it to `.just/<slug>/baseline/` keeping its relative path |
+| Diff and rollback | Before editing an existing file, copy it to `baseline/` in the plan folder (`.just/plans/<slug>/`) keeping its relative path |
 | Untracked list | List every new file in `plan.md` or the chat plan |
 | `commit: <sha>` | `done` plus the exact verify output |
 | `git diff` review | Compare each baseline copy with the current file, plus the new-file list |
