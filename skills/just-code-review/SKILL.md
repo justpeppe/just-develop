@@ -31,7 +31,7 @@ Start every subagent with a fresh context window; pass only an isolated task blo
 
 Use when the user asks to review committed branch changes or uncommitted working-tree changes.
 
-1. Establish the exact diff (outside git, compare `.just/<slug>/baseline/` copies with the current
+1. Establish the exact diff (outside git, compare the plan folder's `baseline/` copies with the current
    files and include the new-file list; with no baseline, say so under `Not checked`):
    - For branch diffs, run `git diff --stat BASE..HEAD` and `git diff BASE..HEAD` (use the merge
      base against the default branch if no base is given and state it).
@@ -45,7 +45,7 @@ Use when the user asks to review committed branch changes or uncommitted working
    - **Pass 1 — Code, Callers & Safety:** modified files plus call sites, real load, trust
      boundaries, error paths, and structural smells; cites `just-code-design` rather than
      restating its rules.
-   - **Pass 2 — Scope, Contract & Test Proof:** diff against `.just/<slug>/plan.md` or the user
+   - **Pass 2 — Scope, Contract & Test Proof:** diff against the plan folder's `plan.md` (`.just/plans/<slug>/`) or the user
      request, scope creep, tautological or mock-only tests, and **Worst-Case Check** (promise ->
      failure/abuse case -> proof or blocker) for every `Reversible: no` or security-sensitive
      change.

@@ -5,6 +5,30 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.1] - 2026-12-09
+
+Clearer routing on borderline prompts, a dedicated plans folder, and archiving only what you pick.
+
+### Added
+
+- **First-run `/just-setup` hint:** the first time `just-develop` runs in a project with no
+  setup trace, it adds two or three calm lines explaining `/just-setup` (read-only, changes nothing
+  without a yes). It never runs it, never waits for the answer, and records `.just/setup.md` so the
+  hint appears only once.
+- **`/just-setup` Action 4:** opt-in skeleton for a personal `coding-standards` skill (your own
+  cross-repo style; repo rules still win). Never preselected, never overwrites an existing file.
+
+### Changed
+
+- **Routing (`rules/AGENTS.md`):** on a tie, the earlier skill in the chain wins and the agent says
+  which, instead of asking; cross-cutting skills sit on their own line; a question plus a change
+  counts as a change. The router stays under its `1,200 B` cap.
+- **Plans live in `.just/plans/<slug>/`** so plan names never collide with `prototype/`,
+  `research/`, `rewind/`, `decisions/`, or `archive/`. Existing `.just/<slug>/` plans keep working.
+- **Archive by choice:** at the end of a plan, the agent asks once which items (plan folder,
+  matching prototype, cited research) to move to `.just/archive/`; silence moves nothing, and
+  `.just/decisions/` is never archived, so earlier decisions are not repeated.
+
 ## [1.3.0] - 2026-12-08
 
 Compute instead of guessing, deeper code-design principles, calibrated reviews, and local-first
@@ -182,6 +206,7 @@ fixed scope of 12 skills.
 - No default `PreToolUse` guardrails and no local git hooks; contributor verification runs through
   tests and CI.
 
+[1.3.1]: https://github.com/justpeppe/just-develop/releases/tag/v1.3.1
 [1.3.0]: https://github.com/justpeppe/just-develop/releases/tag/v1.3.0
 [1.2.0]: https://github.com/justpeppe/just-develop/releases/tag/v1.2.0
 [1.1.0]: https://github.com/justpeppe/just-develop/releases/tag/v1.1.0

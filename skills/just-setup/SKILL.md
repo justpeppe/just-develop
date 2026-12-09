@@ -1,7 +1,7 @@
 ---
 name: just-setup
 disable-model-invocation: true
-description: "Audit repo automations read-only, optionally research gaps and apply local hygiene or a file-size check (/just-setup)."
+description: "Audit repo automations read-only, optionally research gaps and apply local hygiene, a file-size check, or a personal standards skill (/just-setup)."
 ---
 
 # just-setup
@@ -9,7 +9,9 @@ description: "Audit repo automations read-only, optionally research gaps and app
 Run ONLY when explicitly requested by the user; do not auto-invoke.
 
 Step 1 is always read-only and is the default. Step 2 (web research) and Step 3 (local
-changes) run only after the user confirms, Step 3 one action at a time.
+changes) run only after the user confirms, Step 3 one action at a time. Actions 1–3 change only
+this repo or clone; Action 4 writes one new file in the user's home, only after a fresh yes naming
+its exact path.
 
 ## Step 1 — Cross-Client Readiness Audit (read-only)
 
@@ -75,10 +77,10 @@ constraint line (such as a browser support floor or local verify command) for `#
 and write it only on explicit yes; (4) nothing. Never paste a style guide. The total stays at most 6
 recommendations.
 
-## Step 3 — Strict opt-in apply (three actions)
+## Step 3 — Strict opt-in apply (four actions)
 
 Ask for confirmation before each action. Declining one does not confirm or cancel another. Outside
-git, Actions 1 and 3 do not apply.
+git, Actions 1 and 3 do not apply; Actions 2 and 4 do.
 
 ### Action 1 — local `.just/` exclusion
 
@@ -123,6 +125,21 @@ are refused when a file newly exceeds 20,000 B or an already-large one grows ove
 On yes, follow `references/size-ratchet.md` exactly. It never overwrites an existing hook or hook
 manager and writes nothing tracked.
 
+### Action 4 — personal `coding-standards` skill (optional)
+
+Never preselected; offer it once at the end of Step 3. It holds the user's own cross-repo style
+(the repo's `## Agent conventions` hold team rules for this repo only).
+
+1. Ask for the exact path, offering the Claude Code default
+   `~/.claude/skills/coding-standards/SKILL.md`; for other clients, use their user-level skills
+   folder and mark it `unverified` unless their docs were checked this session.
+2. Never overwrite an existing file: if the path exists, report it and stop.
+3. Write a skeleton only: frontmatter (`name: coding-standards`, a one-line `description`), the line
+   `Repo rules win: if AGENTS.md or CLAUDE.md says otherwise, follow the repo.`, and the headings
+   `## Naming`, `## Errors`, `## Tests`, `## Comments`, each with one `<your rule>` placeholder.
+   The placeholders hold no style content, so this is not a pasted style guide; the user fills them.
+4. Reread the file and print its path.
+
 ## Done when
 
 - Step 1 reported verified signals and at most 6 recommendations, and stated that no files changed.
@@ -132,3 +149,4 @@ manager and writes nothing tracked.
   idempotent on a second run.
 - If Action 3 ran, the script and one marked shim exist and a test run was reported, or the reason it
   was skipped was stated.
+- If Action 4 ran, a new skeleton exists at the confirmed path and no existing file was overwritten.
