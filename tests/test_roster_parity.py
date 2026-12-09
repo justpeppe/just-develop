@@ -368,6 +368,30 @@ class RosterParityTests(unittest.TestCase):
         ):
             self.assertIn(needle, setup_txt)
 
+    def test_delegation_roles_and_verifier_invariants(self) -> None:
+        def norm(path: str) -> str:
+            return " ".join((REPO_ROOT / path).read_text(encoding="utf-8").split())
+
+        deleg = norm("skills/just-develop/references/delegation.md")
+        for needle in (
+            "| Fast |",
+            "| Execution |",
+            "| Strong |",
+            "not a reason to do a task inline",
+            "different model",
+            "rerun one tier up once",
+            "unverified",
+            "## Fallback ladder",
+            "Never claim a worker or isolation that did not exist.",
+        ):
+            self.assertIn(needle, deleg)
+        dev = norm("skills/just-develop/SKILL.md")
+        self.assertIn("not a reason to do a task inline", dev)
+        self.assertIn("by role", dev)
+        review = norm("skills/just-code-review/SKILL.md")
+        self.assertIn("different from the one that wrote the diff", review)
+        self.assertIn("Not checked: same-model verifier", review)
+
 
 if __name__ == "__main__":
     unittest.main()

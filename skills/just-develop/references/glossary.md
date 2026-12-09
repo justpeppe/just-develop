@@ -20,7 +20,8 @@ Canonical terms used across just-develop skills.
 - **Stop after 3 failed attempts:** after 3 missed fixes, stop editing code and re-examine the design and assumptions with the user.
 - **Worst-Case Check:** adversarial review check for `Reversible: no` or security-sensitive changes: restate the promise, attack with failure and abuse cases, and prove safety or block the change.
 - **Verdict / Not checked:** mandatory completion footer (`Approve | Revise N first`, `Ship | Fix N first`, `Top N fixes | Nothing critical`, `N environment improvements routed | No action needed`) plus explicit unverified gaps.
-- **Fast / Execution / Strong role:** subagent tiers (fast read-only lookup, isolated coding slice, strong fresh review). Declare a sequential fallback when a host lacks tiers.
+- **Fast / Execution / Strong role:** subagent tiers. Fast = read-only lookup or digest; Execution = one task with a verify command, debug triage, standard review; Strong = `Reversible: no`, security, data migrations, debugging after 2 failed hypotheses. Declare a sequential fallback when a host lacks tiers.
+- **Verifier:** the cold reviewer (or the coordinator's Verify rerun for `Review: quick`) that checks a task; prefers a different model than the author, else `Not checked: same-model verifier`.
 - **Cold Plan Review (Goldfish gate):** the Plan Author drafts the plan with zero code; a fresh Cold Reviewer without chat history audits it cold.
 - **`Delegation: inline (<reason>)`:** footer printed when work meant for a subagent ran in the main chat. Never claim a worker or isolation that did not exist.
 - **Code pointer:** `file` plus symbol or heading; add a line when that is not enough (diffs, diagnostics, logs, config). Verify it exists before citing it.
